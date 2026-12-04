@@ -7,7 +7,7 @@ const CTABanner = () => (
     <div className="container-custom relative z-10 text-center max-w-2xl mx-auto px-4">
       <h2 className="text-white text-2xl md:text-3xl mb-3">Ready to Begin Your Discipleship Journey?</h2>
       <p className="text-white/80 text-sm mb-6 leading-relaxed">
-        Join hundreds of believers equipped for kingdom impact. There's a beam track for every season of growth.
+        Discover your gifts, walk in your spiritual anointing, and partner with us in building a healthy, productive society through discipleship, life coaching, and community development.
       </p>
       {/* Full-width stacked on mobile, inline on sm+ */}
       <div className="flex flex-col sm:flex-row gap-3 justify-center items-stretch sm:items-center">

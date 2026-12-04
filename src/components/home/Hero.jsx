@@ -20,7 +20,7 @@ const Hero = () => {
 
           {/* Eyebrow */}
           <span className="inline-block bg-[#D97706] text-white text-[11px] font-bold px-3 py-1 rounded-sm mb-4 uppercase tracking-[0.15em]">
-            Discipleship · Prayer · Mentorship
+            Discipleship · Life Coaching · Community Transformation
           </span>
 
           {/* Headline */}
@@ -30,9 +30,9 @@ const Hero = () => {
           </h1>
 
           {/* Subtitle */}
-          <p className="text-white/80 text-sm md:text-base leading-relaxed mb-7 max-w-md md:mx-auto">
-            A discipleship and spiritual growth organization raising up kingdom leaders
-            through prayer, Word study, mentorship and accountability.
+          <p className="text-white/80 text-sm md:text-base leading-relaxed mb-7 max-w-lg md:mx-auto">
+            Restoring believers as a professional priesthood in the marketplace (1 Peter 2:9) through
+            responsible Word study, life coaching, skills development, and community transformation.
           </p>
 
           {/* CTAs — stacked full-width on mobile, inline on sm+ */}

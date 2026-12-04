@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const TYPE_COLORS = {
   Event:      'bg-purple-100 text-purple-700',

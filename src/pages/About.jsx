@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const team = [
   { id: '1', name: 'Rev. Samuel Kariuki', title: 'Senior Leader & Lead Pastor', bio: 'Rev. Samuel is the founding leader of Melchizedek Beams Ltd, with over 20 years of pastoral experience and a passion for raising up kingdom leaders.', imageUrl: '/images/team/samuel.jpg' },
@@ -15,8 +15,8 @@ const faith = [
   { id: 1, title: 'The Holy Scriptures', content: 'We believe the Bible is the inspired, infallible Word of God — the supreme authority for all matters of faith and practice (2 Timothy 3:16-17).' },
   { id: 2, title: 'Salvation by Grace',  content: 'We believe that salvation is by grace alone through faith alone in Jesus Christ alone. It is a gift of God, not by works (Ephesians 2:8-9).' },
   { id: 3, title: 'The Trinity',         content: 'We believe in one God eternally existing in three persons: Father, Son and Holy Spirit, co-equal in nature, attributes and perfection.' },
-  { id: 4, title: 'The Great Commission',content: 'We believe every believer is called to make disciples — not just converts — teaching them to obey all that Christ commanded (Matthew 28:18-20).' },
-  { id: 5, title: 'The Church',          content: 'We believe the Church is the body of Christ, called to worship, fellowship, discipleship and mission. Every believer is a minister with spiritual gifts for service.' },
+  { id: 4, title: 'The Great Commission & Discipleship', content: 'We believe every believer is called to make disciples, engage in evangelism, nurture, and community building, and participate in church planting and discipleship across society (Matthew 28:18-20).' },
+  { id: 5, title: 'The Priesthood of All Believers', content: 'We believe the Church is a royal and professional priesthood (1 Peter 2:9). Laymen must be guided into responsible study of God\'s Word to be actively involved in ministry, using their gifts while walking in their spiritual anointing.' },
   { id: 6, title: 'The Second Coming',   content: 'We believe in the personal, visible return of Jesus Christ to establish His kingdom and judge the living and the dead (Acts 1:11; Revelation 19-20).' },
 ];
 
@@ -145,25 +145,25 @@ const About = () => {
           <span className="inline-block bg-[#D97706]/20 text-[#D97706] text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">Our Story</span>
           <h1 className="text-white text-3xl md:text-4xl mb-3">About Melchizedek Beams Ltd</h1>
           <p className="text-white/70 text-sm md:text-base max-w-2xl mx-auto">
-            Building believers, beam by beam, into a royal priesthood equipped for kingdom impact.
+            A professional priesthood restoring believers in the marketplace (1 Peter 2:9) — driving spiritual, social, and community transformation.
           </p>
         </div>
       </section>
 
-      {/* ── Vision & Mission ── */}
+      {/* ── Vision, Mission & Main Objective ── */}
       <section className="py-12 bg-white">
         <div className="container-custom">
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-6">
             {[
               {
                 icon: 'M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z',
                 label: 'Our Vision', bg: 'bg-[#D97706]/10', iconColor: 'text-[#D97706]',
-                text: 'A community of Spirit-filled believers firmly established in the Word, committed to prayer, walking in holiness and actively making disciples across all spheres of society for the glory of God.',
+                text: 'Engagement through service, resilience and stability to realise transformation to better livelihood.',
               },
               {
                 icon: 'M13 10V3L4 14h7v7l9-11h-7z',
                 label: 'Our Mission', bg: 'bg-[#E6F4F1]', iconColor: 'text-primary',
-                text: 'To equip believers for kingdom impact through intentional discipleship, biblical teaching, intercessory prayer, mentorship relationships and leadership development — raising up a generation that knows God intimately and serves Him wholeheartedly.',
+                text: 'To enhance our Core Values by working with vulnerable individuals to promote a healthy, productive society and impactful life skills.',
               },
             ].map(({ icon, label, bg, iconColor, text }) => (
               <div key={label} className="card p-6 flex gap-4">
@@ -179,32 +179,134 @@ const About = () => {
               </div>
             ))}
           </div>
+
+          <div className="max-w-4xl mx-auto">
+            <div className="card p-6 flex gap-4 border-l-4 border-[#D97706] bg-[#FAF9F5]">
+              <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h4 className="text-sm font-bold mb-1.5">Main Organization Objective</h4>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  To create an organization that will identify, develop, implement and monitor social, economic and community development projects.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── The Name ── */}
-      <section className="py-12 bg-[#FAF9F5]">
+      {/* ── Core Values ── */}
+      <section className="py-12 bg-[#FAF9F5] border-t border-gray-100">
+        <div className="container-custom max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Our Core Values</span>
+            <h2 className="text-2xl md:text-3xl">What Guides Our Work</h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-5">
+            {[
+              {
+                title: 'Sustainability',
+                description: 'Being able to meet present and future needs in our society.',
+                icon: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
+                bg: 'bg-[#E6F4F1]',
+                color: 'text-primary',
+              },
+              {
+                title: 'Collaboration',
+                description: 'Being able to listen and support each other for the sake of a collective goal.',
+                icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+                bg: 'bg-[#D97706]/10',
+                color: 'text-[#D97706]',
+              },
+              {
+                title: 'Equality',
+                description: 'Striving to include compassion and fairness to treat fellow human beings with respect.',
+                icon: 'M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3',
+                bg: 'bg-primary/10',
+                color: 'text-primary',
+              },
+            ].map((val) => (
+              <div key={val.title} className="card p-6 text-center">
+                <div className={`w-11 h-11 ${val.bg} rounded-xl flex items-center justify-center mx-auto mb-3`}>
+                  <svg className={`w-5 h-5 ${val.color}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={val.icon} />
+                  </svg>
+                </div>
+                <h4 className="text-sm font-bold mb-2">{val.title}</h4>
+                <p className="text-gray-600 text-xs leading-relaxed">{val.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── The Name & Reformation Calling ── */}
+      <section className="py-12 bg-white">
         <div className="container-custom max-w-3xl mx-auto">
           <div className="text-center mb-8">
-            <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Our Identity</span>
+            <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Our Identity & Calling</span>
             <h2 className="text-2xl md:text-3xl">The Meaning of "Melchizedek Beams"</h2>
           </div>
           <div className="card p-6 space-y-5">
             <div>
-              <h5 className="text-[#D97706] text-sm font-bold mb-1.5">Melchizedek — The Priesthood</h5>
+              <h5 className="text-[#D97706] text-sm font-bold mb-1.5">A Professional Priesthood in the Marketplace (1 Peter 2:9)</h5>
               <p className="text-gray-600 text-sm leading-relaxed">
-                Melchizedek, whose name means "king of righteousness," was both king and priest (Genesis 14:18). Hebrews reveals that Jesus Christ is a priest forever in the order of Melchizedek. As believers, we are called a "royal priesthood" (1 Peter 2:9), set apart to offer spiritual sacrifices and minister reconciliation to the world.
+                Melchizedek, whose name means "king of righteousness," was both king and priest (Genesis 14:18). We embrace a professional priesthood to restore believers in the marketplace (1 Peter 2:9). Because all believers are priests, Melchizedek Beams lays grievances for reformation that are bold and imaginative.
               </p>
             </div>
             <div>
-              <h5 className="text-[#D97706] text-sm font-bold mb-1.5">Beams — Structural Support</h5>
+              <h5 className="text-[#D97706] text-sm font-bold mb-1.5">Bridging the Foundational Gap & Walking in Anointing</h5>
               <p className="text-gray-600 text-sm leading-relaxed">
-                Just as beams provide structural support and carry weight, we are called to bear one another's burdens (Galatians 6:2), support the weak (1 Thessalonians 5:14) and be light-bearers in darkness (Matthew 5:14-16). We are structural elements in God's temple providing strength, stability and support to the body of Christ.
+                Recognizing a gap in foundational values, we guide laymen into responsible study of God's Word so they can be actively involved in ministry — guiding people to use their gifts while walking in their spiritual anointing.
+              </p>
+            </div>
+            <div>
+              <h5 className="text-[#D97706] text-sm font-bold mb-1.5">Beams — Holistic Ministry & Community Development</h5>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                Just as beams carry weight and provide structural support, our work spans life coaching, development of skills, church planting, discipleship, evangelism, nurture, and community building, alongside social, economic, and community development projects.
               </p>
             </div>
             <p className="text-primary font-semibold italic text-sm border-l-4 border-[#D97706] pl-4">
-              "Together, we are a royal priesthood called to carry weight, provide support and shine light — equipping believers, beam by beam, for kingdom impact."
+              "Engagement through service, resilience and stability to realise transformation to better livelihood — guiding people to use their gifts while walking in their spiritual anointing."
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Ministry & Development Focus ── */}
+      <section className="py-12 bg-[#FAF9F5]">
+        <div className="container-custom max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <span className="inline-block bg-[#D97706]/10 text-[#D97706] text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">What We Do</span>
+            <h2 className="text-2xl md:text-3xl">Focus Areas & Impact</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-5">
+            {[
+              {
+                title: 'Life Coaching & Skills Development',
+                description: 'Working with vulnerable individuals through life coaching and practical skills development to promote a healthy, productive society and impactful life skills.',
+              },
+              {
+                title: 'Church Planting, Discipleship & Evangelism',
+                description: 'Advancing evangelism, nurture, church planting, and discipleship while building strong, supportive Christian communities.',
+              },
+              {
+                title: 'Responsible Word Study & Marketplace Priesthood',
+                description: 'Closing the foundational value gap by guiding laymen into responsible study of God\'s Word for ministry, restoring believers in the marketplace (1 Peter 2:9), and helping people use their gifts in their spiritual anointing.',
+              },
+              {
+                title: 'Social, Economic & Community Development',
+                description: 'Identifying, developing, implementing, and monitoring social, economic, and community development projects rooted in sustainability, collaboration, and equality.',
+              },
+            ].map((area) => (
+              <div key={area.title} className="card p-5">
+                <h5 className="text-sm font-bold text-primary mb-2">{area.title}</h5>
+                <p className="text-gray-600 text-xs leading-relaxed">{area.description}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

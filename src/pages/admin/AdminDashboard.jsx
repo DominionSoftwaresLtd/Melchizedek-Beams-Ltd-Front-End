@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const ah   = (token) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
 
 /* ── Time-based greeting ── */
@@ -30,7 +30,7 @@ const MediaInput = ({ label, urlVal, onUrl, onFile, accept = 'image/*', token, u
     try {
       const formData = new FormData();
       formData.append('image', file);
-      const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5001/api').replace('/api', '');
+      const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '');
       const res  = await fetch(`${API}/upload?type=${uploadType}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },

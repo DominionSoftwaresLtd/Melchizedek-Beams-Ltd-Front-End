@@ -25,7 +25,7 @@ const Footer = () => {
               <p className="font-bold text-white text-sm leading-tight">Melchizedek Beams Ltd</p>
             </div>
             <p className="text-white/55 text-xs leading-relaxed mb-4 max-w-[220px]">
-              Equipping believers for kingdom impact through discipleship, prayer, mentorship and leadership development.
+              Engagement through service, resilience and stability — empowering believers in the marketplace and driving community transformation.
             </p>
             <div className="flex gap-2">
               {socials.map(({ label, path }) => (

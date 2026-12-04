@@ -1,26 +1,53 @@
+const coreValues = [
+  {
+    id: 'sustainability',
+    title: 'Sustainability',
+    description: 'Being able to meet present and future needs in our society.',
+    iconPath: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
+    iconBg: 'bg-[#E6F4F1]',
+    iconColor: 'text-primary',
+  },
+  {
+    id: 'collaboration',
+    title: 'Collaboration',
+    description: 'Being able to listen and support each other for the sake of a collective goal.',
+    iconPath: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+    iconBg: 'bg-[#D97706]/10',
+    iconColor: 'text-[#D97706]',
+  },
+  {
+    id: 'equality',
+    title: 'Equality',
+    description: 'Striving to include compassion and fairness to treat fellow human beings with respect.',
+    iconPath: 'M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3',
+    iconBg: 'bg-primary/10',
+    iconColor: 'text-primary',
+  },
+];
+
 const pillars = [
   {
-    id: 1, title: 'Prayer & Intercession',
-    description: 'Building a foundation of powerful, persistent prayer that moves heaven and changes circumstances.',
-    iconPath: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+    id: 1, title: 'Marketplace Priesthood',
+    description: 'A professional priesthood restoring believers in the marketplace (1 Peter 2:9) with bold, imaginative reformation.',
+    iconPath: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
     iconBg: 'bg-[#D97706]/10', iconColor: 'text-[#D97706]',
   },
   {
-    id: 2, title: 'Word & Discipleship',
-    description: 'Grounding believers in Scripture through systematic Bible study and theological foundations.',
-    iconPath: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+    id: 2, title: 'Responsible Word Study',
+    description: 'Guiding laymen into responsible study of God\'s Word so they can be involved in ministry and walk in their anointing.',
+    iconPath: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
     iconBg: 'bg-[#E6F4F1]', iconColor: 'text-primary',
   },
   {
-    id: 3, title: 'Mentorship & Accountability',
-    description: 'Creating intentional relationships where believers grow together in faith and character.',
-    iconPath: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+    id: 3, title: 'Discipleship & Church Planting',
+    description: 'Advancing evangelism, nurture, discipleship, church planting, and community building.',
+    iconPath: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
     iconBg: 'bg-primary/10', iconColor: 'text-primary',
   },
   {
-    id: 4, title: 'Kingdom Leadership',
-    description: 'Raising up servant leaders who influence their spheres with integrity and Christ-like character.',
-    iconPath: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+    id: 4, title: 'Life Coaching & Development',
+    description: 'Life coaching, skills development, and social, economic, and community development projects for better livelihood.',
+    iconPath: 'M13 10V3L4 14h7v7l9-11h-7z',
     iconBg: 'bg-[#D97706]/10', iconColor: 'text-[#D97706]',
   },
 ];
@@ -28,10 +55,36 @@ const pillars = [
 const CorePillars = () => (
   <section className="py-12 bg-[#FAF9F5]">
     <div className="container-custom">
-      <div className="text-center max-w-xl mx-auto mb-8">
-        <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Our Foundation</span>
-        <h2 className="text-2xl md:text-3xl mb-2">Our Core Pillars</h2>
-        <p className="text-gray-500 text-sm">Four foundations that shape every aspect of our discipleship approach.</p>
+      {/* Core Values */}
+      <div className="text-center max-w-2xl mx-auto mb-8">
+        <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Core Values</span>
+        <h2 className="text-2xl md:text-3xl mb-2">Our Core Values</h2>
+        <p className="text-gray-500 text-sm">
+          Enhancing our values by working with vulnerable individuals to promote a healthy, productive society and impactful life skills.
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-5 mb-12">
+        {coreValues.map((v) => (
+          <div key={v.id} className="card p-5 text-center group cursor-default hover:border-[#D97706]/30 transition-colors">
+            <div className={`w-11 h-11 ${v.iconBg} rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform`}>
+              <svg className={`w-5 h-5 ${v.iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={v.iconPath} />
+              </svg>
+            </div>
+            <h5 className="text-sm font-bold mb-1.5">{v.title}</h5>
+            <p className="text-gray-500 text-xs leading-relaxed">{v.description}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Ministry & Development Pillars */}
+      <div className="text-center max-w-2xl mx-auto mb-8">
+        <span className="inline-block bg-[#D97706]/10 text-[#D97706] text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Our Calling</span>
+        <h2 className="text-2xl md:text-3xl mb-2">Ministry & Development Focus</h2>
+        <p className="text-gray-500 text-sm">
+          Guiding people to use their gifts while walking in their spiritual anointing and driving community transformation.
+        </p>
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">

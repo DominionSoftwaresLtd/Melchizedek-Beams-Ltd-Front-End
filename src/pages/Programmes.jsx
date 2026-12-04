@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const STATIC_TRACKS = [
   {
@@ -290,8 +290,7 @@ const Programmes = () => {
           </span>
           <h1 className="text-white text-3xl md:text-4xl mb-3">Structured Growth, Beam by Beam</h1>
           <p className="text-white/70 text-sm leading-relaxed mb-6 max-w-xl mx-auto">
-            Every beam has a purpose. Our programmes strengthen specific areas of your walk
-            with God and prepare you for greater kingdom impact.
+            Guiding laymen into responsible study of God's Word for ministry, life coaching, and skills development — restoring believers in the marketplace (1 Peter 2:9) to walk in their spiritual anointing.
           </p>
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3">
             <a href="#tracks" className="btn btn-primary text-sm py-2.5 px-5 w-full sm:w-auto justify-center">Browse Tracks</a>

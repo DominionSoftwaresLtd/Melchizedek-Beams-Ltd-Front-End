@@ -15,19 +15,19 @@ const AboutSnippet = () => {
 
               <div className="border-l-4 border-primary pl-4 mb-4">
                 <p className="text-primary font-semibold text-sm leading-relaxed">
-                  A faith-based discipleship organization dedicated to equipping believers
-                  for kingdom impact through prayer, Word study and mentorship.
+                  Engagement through service, resilience and stability to realise transformation to better livelihood.
                 </p>
               </div>
 
               <p className="text-gray-600 text-sm leading-relaxed mb-2">
-                Our name, "Melchizedek Beams," reflects our calling as a royal priesthood
-                (1 Peter 2:9) and our mission to be structural supports — beams — that bear
-                burdens and provide strength to the body of Christ.
+                We are a professional priesthood restoring believers in the marketplace (1 Peter 2:9),
+                bridging the foundational value gap by guiding laymen into responsible study of God's Word
+                to be involved in ministry and walk in their spiritual anointing.
               </p>
               <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                Through intentional programmes, we raise up disciples who don't just know
-                about Jesus but who walk with Him daily and reproduce their faith in others.
+                Working with vulnerable individuals, we combine life coaching, skills development, church
+                planting, discipleship, evangelism, nurture, and community building with social, economic,
+                and community development projects.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">

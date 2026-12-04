@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const AMOUNTS = [100, 500, 1000, 2500, 5000];
 const CAUSES  = ['General Ministry', 'Discipleship Materials', 'Mission Outreaches', 'Other'];

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const CATS = ['All','General','Programmes','Events','Team','Fellowship Meetings','Conferences','Community Outreach','Graduation Days'];
 
