@@ -16,8 +16,8 @@ const faith = [
   { id: 1, title: 'The Holy Scriptures', content: 'We believe the Bible is the inspired, infallible Word of God — the supreme authority for all matters of faith and practice (2 Timothy 3:16-17).' },
   { id: 2, title: 'Salvation by Grace',  content: 'We believe that salvation is by grace alone through faith alone in Jesus Christ alone. It is a gift of God, not by works (Ephesians 2:8-9).' },
   { id: 3, title: 'The Trinity',         content: 'We believe in one God eternally existing in three persons: Father, Son and Holy Spirit, co-equal in nature, attributes and perfection.' },
-  { id: 4, title: 'The Great Commission & Discipleship', content: 'We believe every believer is called to make disciples, engage in evangelism, nurture, and community building, and participate in church planting and discipleship across society (Matthew 28:18-20).' },
-  { id: 5, title: 'The Priesthood of All Believers', content: 'We believe the Church is a royal and professional priesthood (1 Peter 2:9). Laymen must be guided into responsible study of God\'s Word to be actively involved in ministry, using their gifts while walking in their spiritual anointing.' },
+  { id: 4, title: 'The Great Commission & Multiplication', content: 'We believe every believer is called to make disciples through multiplication — raising grounded leaders who serve as Ambassadors for Christ in evangelism, nurture, community building, and church planting (Matthew 28:18-20; 2 Corinthians 5:20).' },
+  { id: 5, title: 'The Priesthood & Ephesians 4:16', content: 'We believe the Church is a royal and professional priesthood in the order of Melchizedek (1 Peter 2:9). In line with Ephesians 4:16, specialty groups help individuals find meaningful and relevant needs to fill and address, guiding laymen into responsible study of God\'s Word to walk in their gifts and spiritual anointing.' },
   { id: 6, title: 'The Second Coming',   content: 'We believe in the personal, visible return of Jesus Christ to establish His kingdom and judge the living and the dead (Acts 1:11; Revelation 19-20).' },
 ];
 
@@ -244,8 +244,73 @@ const About = () => {
         </div>
       </section>
 
+      {/* ── Policy of Administration ── */}
+      <section className="py-12 bg-white border-t border-gray-100">
+        <div className="container-custom max-w-5xl mx-auto">
+          <div className="text-center mb-8">
+            <span className="inline-block bg-[#D97706]/10 text-[#D97706] text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Governance & Strategy</span>
+            <h2 className="text-2xl md:text-3xl mb-2">Policy of Administration</h2>
+            <p className="text-gray-500 text-sm max-w-2xl mx-auto">
+              Our ministry and operations are governed by three foundational administrative pillars.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-5">
+            {[
+              {
+                pillar: 'Marketplace',
+                subtitle: 'Restoration & Reformation',
+                points: [
+                  'Order of Melchizedek — Priesthood (1 Peter 2:9)',
+                  'Addressing foundational values, gaps, and needs',
+                  'Guiding laymen into responsible study of God\'s Word for ministry',
+                ],
+                accent: 'border-t-4 border-t-[#D97706]',
+                badge: 'bg-[#D97706]/10 text-[#D97706]',
+              },
+              {
+                pillar: 'Church-Planting',
+                subtitle: 'Ephesians 4:16 · Specialty Groups',
+                points: [
+                  'Organizing specialty groups within the Church',
+                  'Helping individuals find meaningful and relevant needs to fill and address',
+                  'Guiding people to use their gifts while walking in their spiritual anointing',
+                ],
+                accent: 'border-t-4 border-t-primary',
+                badge: 'bg-[#E6F4F1] text-primary',
+              },
+              {
+                pillar: 'Discipleship',
+                subtitle: 'Multiplication · Grounded Leaders',
+                points: [
+                  'Discipleship through multiplication of grounded leaders',
+                  'Equipping every believer as an Ambassador for Christ',
+                  'Advancing evangelism, nurture, life coaching, and community building',
+                ],
+                accent: 'border-t-4 border-t-[#D97706]',
+                badge: 'bg-[#D97706]/10 text-[#D97706]',
+              },
+            ].map((item) => (
+              <div key={item.pillar} className={`card p-6 ${item.accent}`}>
+                <span className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2 ${item.badge}`}>
+                  {item.subtitle}
+                </span>
+                <h4 className="text-base font-bold text-primary mb-3">{item.pillar}</h4>
+                <ul className="space-y-2 text-xs text-gray-600 leading-relaxed">
+                  {item.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2">
+                      <span className="text-[#D97706] font-bold mt-0.5">•</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── The Name & Reformation Calling ── */}
-      <section className="py-12 bg-white">
+      <section className="py-12 bg-[#FAF9F5]">
         <div className="container-custom max-w-3xl mx-auto">
           <div className="text-center mb-8">
             <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Our Identity & Calling</span>
@@ -278,7 +343,7 @@ const About = () => {
       </section>
 
       {/* ── Ministry & Development Focus ── */}
-      <section className="py-12 bg-[#FAF9F5]">
+      <section className="py-12 bg-white">
         <div className="container-custom max-w-4xl mx-auto">
           <div className="text-center mb-8">
             <span className="inline-block bg-[#D97706]/10 text-[#D97706] text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">What We Do</span>
@@ -313,7 +378,7 @@ const About = () => {
       </section>
 
       {/* ── Community & Ministry Photos ── */}
-      <CommunityShowcase limit={9} bgClass="bg-white border-t border-gray-100" columnsClass="sm:grid-cols-2 lg:grid-cols-3" />
+      <CommunityShowcase limit={9} bgClass="bg-[#FAF9F5] border-t border-gray-100" columnsClass="sm:grid-cols-2 lg:grid-cols-3" />
 
       {/* ── Statement of Faith ── */}
       <section className="py-12 bg-white">

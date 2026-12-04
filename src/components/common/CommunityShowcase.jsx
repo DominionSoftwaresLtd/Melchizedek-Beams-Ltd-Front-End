@@ -45,24 +45,24 @@ const moments = [
   },
   {
     id: 'word-study-teaching',
-    title: 'Responsible Word Study & Dialogue',
+    title: 'Interactive Bible Study Workshop',
+    category: 'Fellowship Meetings',
+    caption: 'Guiding laymen into responsible study of God\'s Word to address foundational value gaps and serve in ministry.',
+    imageUrl: '/images/community/bible-study-workshop.jpg',
+  },
+  {
+    id: 'discipleship-study-tables',
+    title: 'Discipleship & Multiplication',
+    category: 'Fellowship Meetings',
+    caption: 'Equipping specialty groups (Ephesians 4:16) and grounded leaders to serve as Ambassadors for Christ.',
+    imageUrl: '/images/community/discipleship-study-tables.jpg',
+  },
+  {
+    id: 'pulpit-teaching-session',
+    title: 'Marketplace & Stewardship Teaching',
     category: 'Conferences',
-    caption: 'Guiding laymen into responsible study of God\'s Word to be actively involved in ministry.',
-    imageUrl: '/images/community/word-study-fellowship-teaching.jpg',
-  },
-  {
-    id: 'pastoral-mentorship',
-    title: 'Pastoral Mentorship & Life Coaching',
-    category: 'Fellowship Meetings',
-    caption: 'Listening and supporting one another for a collective goal through personal care and coaching.',
-    imageUrl: '/images/community/pastoral-mentorship-counsel.jpg',
-  },
-  {
-    id: 'church-planting-leadership',
-    title: 'Church Planting & Leadership',
-    category: 'Fellowship Meetings',
-    caption: 'Leaders partnering to identify, develop, implement, and monitor community transformation.',
-    imageUrl: '/images/community/church-planting-leadership.jpg',
+    caption: 'Restoring believers in the marketplace and helping individuals find meaningful needs to address.',
+    imageUrl: '/images/community/pulpit-teaching-session.jpg',
   },
 ];
 

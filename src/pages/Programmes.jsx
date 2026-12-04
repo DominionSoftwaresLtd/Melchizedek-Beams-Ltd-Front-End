@@ -290,7 +290,7 @@ const Programmes = () => {
           </span>
           <h1 className="text-white text-3xl md:text-4xl mb-3">Structured Growth, Beam by Beam</h1>
           <p className="text-white/70 text-sm leading-relaxed mb-6 max-w-xl mx-auto">
-            Guiding laymen into responsible study of God's Word for ministry, life coaching, and skills development — restoring believers in the marketplace (1 Peter 2:9) to walk in their spiritual anointing.
+            Raising grounded leaders through discipleship multiplication as Ambassadors for Christ — equipping specialty groups (Ephesians 4:16) to address meaningful needs and restore believers in the marketplace (1 Peter 2:9).
           </p>
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3">
             <a href="#tracks" className="btn btn-primary text-sm py-2.5 px-5 w-full sm:w-auto justify-center">Browse Tracks</a>

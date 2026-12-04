@@ -20,14 +20,11 @@ const AboutSnippet = () => {
               </div>
 
               <p className="text-gray-600 text-sm leading-relaxed mb-2">
-                We are a professional priesthood restoring believers in the marketplace (1 Peter 2:9),
-                bridging the foundational value gap by guiding laymen into responsible study of God's Word
-                to be involved in ministry and walk in their spiritual anointing.
+                Guided by our Policy of Administration across <strong>Marketplace</strong> (Restoration &amp; Reformation in the Order of Melchizedek, addressing foundational value gaps and needs), <strong>Church-Planting</strong> (Ephesians 4:16 specialty groups helping individuals find meaningful needs to address), and <strong>Discipleship</strong> (multiplication of grounded leaders as Ambassadors for Christ).
               </p>
               <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                Working with vulnerable individuals, we combine life coaching, skills development, church
-                planting, discipleship, evangelism, nurture, and community building with social, economic,
-                and community development projects.
+                Working with vulnerable individuals, we combine life coaching, skills development, evangelism,
+                nurture, and community building with social, economic, and community development projects.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
