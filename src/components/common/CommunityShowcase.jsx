@@ -2,17 +2,38 @@ import { Link } from 'react-router-dom';
 
 const moments = [
   {
+    id: 'discipleship-graduation',
+    title: 'Discipleship Training Graduation',
+    category: 'Graduation Days',
+    caption: 'Presenting certificates of completion to believers equipped for active ministry and service.',
+    imageUrl: '/images/community/discipleship-graduation-certificate.jpg',
+  },
+  {
     id: 'conference-session',
     title: 'Marketplace & Leadership Conference',
     category: 'Conferences',
-    caption: 'Equipping believers as a professional priesthood in the marketplace through interactive teaching.',
+    caption: 'Restoring believers as a professional priesthood in the marketplace (1 Peter 2:9) through interactive teaching.',
     imageUrl: '/images/community/marketplace-conference-session.jpg',
+  },
+  {
+    id: 'prayer-commissioning',
+    title: 'Prayer & Spiritual Anointing',
+    category: 'Fellowship Meetings',
+    caption: 'Guiding people to use their gifts while walking in their spiritual anointing.',
+    imageUrl: '/images/community/prayer-anointing-commissioning.jpg',
+  },
+  {
+    id: 'youth-nurture',
+    title: 'Youth Nurture & Community Outreach',
+    category: 'Community Outreach',
+    caption: 'Advancing evangelism, nurture, life skills, and community building across generations.',
+    imageUrl: '/images/community/youth-nurture-outreach.jpg',
   },
   {
     id: 'fellowship-community',
     title: 'Fellowship & Church Community',
     category: 'Fellowship Meetings',
-    caption: 'Church planting, discipleship, evangelism, nurture, and community building in action.',
+    caption: 'Church planting, discipleship, and fellowship rooted in collaboration and equality.',
     imageUrl: '/images/community/fellowship-church-community.jpg',
   },
   {
@@ -23,25 +44,25 @@ const moments = [
     imageUrl: '/images/community/community-outreach-certificate.jpg',
   },
   {
-    id: 'leadership-delegates',
-    title: 'Leadership Collaboration',
+    id: 'word-study-teaching',
+    title: 'Responsible Word Study & Dialogue',
     category: 'Conferences',
-    caption: 'Listening and supporting one another across communities for a collective kingdom goal.',
-    imageUrl: '/images/community/leadership-conference-delegates.jpg',
+    caption: 'Guiding laymen into responsible study of God\'s Word to be actively involved in ministry.',
+    imageUrl: '/images/community/word-study-fellowship-teaching.jpg',
   },
   {
-    id: 'leaders-dialogue',
-    title: 'Mentorship & Accountability',
+    id: 'pastoral-mentorship',
+    title: 'Pastoral Mentorship & Life Coaching',
     category: 'Fellowship Meetings',
-    caption: 'Guiding people to use their gifts while walking in their spiritual anointing.',
-    imageUrl: '/images/community/ministry-leaders-dialogue.jpg',
+    caption: 'Listening and supporting one another for a collective goal through personal care and coaching.',
+    imageUrl: '/images/community/pastoral-mentorship-counsel.jpg',
   },
   {
-    id: 'field-outreach',
-    title: 'Field Outreach & Life Coaching',
-    category: 'Community Outreach',
-    caption: 'Identifying, developing, and monitoring social, economic, and community development initiatives.',
-    imageUrl: '/images/community/outreach-mentorship-field.jpg',
+    id: 'church-planting-leadership',
+    title: 'Church Planting & Leadership',
+    category: 'Fellowship Meetings',
+    caption: 'Leaders partnering to identify, develop, implement, and monitor community transformation.',
+    imageUrl: '/images/community/church-planting-leadership.jpg',
   },
 ];
 
@@ -60,7 +81,7 @@ const CommunityShowcase = ({ limit = 4, bgClass = 'bg-white', columnsClass = 'sm
           </span>
           <h2 className="text-2xl md:text-3xl mb-2">Service, Fellowship & Transformation</h2>
           <p className="text-gray-500 text-sm">
-            Glimpses from our conferences, fellowship gatherings, leadership training, and community outreach programmes.
+            Glimpses from our conferences, fellowship gatherings, graduations, life coaching, and community outreach.
           </p>
         </div>
 

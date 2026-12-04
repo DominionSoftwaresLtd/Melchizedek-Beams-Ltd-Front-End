@@ -313,7 +313,7 @@ const About = () => {
       </section>
 
       {/* ── Community & Ministry Photos ── */}
-      <CommunityShowcase limit={6} bgClass="bg-white border-t border-gray-100" columnsClass="sm:grid-cols-2 lg:grid-cols-3" />
+      <CommunityShowcase limit={9} bgClass="bg-white border-t border-gray-100" columnsClass="sm:grid-cols-2 lg:grid-cols-3" />
 
       {/* ── Statement of Faith ── */}
       <section className="py-12 bg-white">
