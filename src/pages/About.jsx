@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import CommunityShowcase from '../components/common/CommunityShowcase';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -311,6 +312,9 @@ const About = () => {
         </div>
       </section>
 
+      {/* ── Community & Ministry Photos ── */}
+      <CommunityShowcase limit={6} bgClass="bg-white border-t border-gray-100" columnsClass="sm:grid-cols-2 lg:grid-cols-3" />
+
       {/* ── Statement of Faith ── */}
       <section className="py-12 bg-white">
         <div className="container-custom max-w-3xl mx-auto">
@@ -352,8 +356,11 @@ const About = () => {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
             {team.map((m) => (
               <div key={m.id} className="card p-5 text-center hover:-translate-y-1 transition-transform duration-300">
-                <div className="w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-br from-primary to-[#D97706] overflow-hidden">
-                  <img src={m.imageUrl} alt={m.name} className="w-full h-full object-cover"
+                <div className="w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-br from-primary to-[#D97706] overflow-hidden relative flex items-center justify-center">
+                  <span className="text-white font-bold text-lg select-none">
+                    {m.name.split(' ').slice(-2).map((n) => n[0]).join('')}
+                  </span>
+                  <img src={m.imageUrl} alt={m.name} className="w-full h-full object-cover absolute inset-0"
                     onError={(e) => { e.target.style.display = 'none'; }} />
                 </div>
                 <h5 className="text-sm font-bold mb-0.5">{m.name}</h5>
