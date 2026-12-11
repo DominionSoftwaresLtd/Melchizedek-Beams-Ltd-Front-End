@@ -46,6 +46,9 @@ const Footer = () => {
               {[
                 { label: 'About Us',          to: '/about' },
                 { label: 'Programmes',        to: '/programmes' },
+                { label: 'Discipleship',      to: '/discipleship' },
+                { label: 'Marketplace',       to: '/marketplace' },
+                { label: 'Church Planting',   to: '/church-planting' },
                 { label: 'News & Devotionals',to: '/news' },
                 { label: 'Gallery',           to: '/gallery' },
                 { label: 'Resources',         to: '/resources' },

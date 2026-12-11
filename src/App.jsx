@@ -5,14 +5,17 @@ import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 
 // Public pages
-import Home        from './pages/Home';
-import About       from './pages/About';
-import Programmes  from './pages/Programmes';
-import Gallery     from './pages/Gallery';
-import News        from './pages/News';
-import ArticleDetail from './pages/ArticleDetail';
-import Donate      from './pages/Donate';
-import Resources   from './pages/Resources';
+import Home           from './pages/Home';
+import About          from './pages/About';
+import Programmes     from './pages/Programmes';
+import Discipleship   from './pages/Discipleship';
+import Marketplace    from './pages/Marketplace';
+import ChurchPlanting from './pages/ChurchPlanting';
+import Gallery        from './pages/Gallery';
+import News           from './pages/News';
+import ArticleDetail  from './pages/ArticleDetail';
+import Donate         from './pages/Donate';
+import Resources      from './pages/Resources';
 
 // Auth pages
 import SignIn          from './pages/auth/SignIn';
@@ -41,14 +44,17 @@ function AppRoutes() {
         <main className="flex-grow">
           <Routes>
             {/* Public */}
-            <Route path="/"            element={<Home />} />
-            <Route path="/about"       element={<About />} />
-            <Route path="/programmes"  element={<Programmes />} />
-            <Route path="/gallery"     element={<Gallery />} />
-            <Route path="/news"        element={<News />} />
-            <Route path="/news/:slug"  element={<ArticleDetail />} />
-            <Route path="/donate"      element={<Donate />} />
-            <Route path="/resources"   element={<Resources />} />
+            <Route path="/"                element={<Home />} />
+            <Route path="/about"           element={<About />} />
+            <Route path="/programmes"      element={<Programmes />} />
+            <Route path="/discipleship"    element={<Discipleship />} />
+            <Route path="/marketplace"     element={<Marketplace />} />
+            <Route path="/church-planting" element={<ChurchPlanting />} />
+            <Route path="/gallery"         element={<Gallery />} />
+            <Route path="/news"            element={<News />} />
+            <Route path="/news/:slug"      element={<ArticleDetail />} />
+            <Route path="/donate"          element={<Donate />} />
+            <Route path="/resources"       element={<Resources />} />
 
             {/* Auth */}
             <Route path="/signin"          element={<SignIn />} />

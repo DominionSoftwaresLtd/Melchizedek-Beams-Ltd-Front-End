@@ -21,7 +21,6 @@ const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day:'numeric', mont
 const News = () => {
   const [articles, setArticles] = useState([]);
   const [loading,  setLoading]  = useState(true);
-  const [filter,   setFilter]   = useState('All');
 
   useEffect(() => {
     fetch(`${API}/articles?published=true`)
@@ -29,9 +28,6 @@ const News = () => {
       .then(d => { if (d.success) setArticles(d.data); })
       .finally(() => setLoading(false));
   }, []);
-
-  const tabs = ['All', 'Article', 'Devotional', 'Event'];
-  const shown = filter === 'All' ? articles : articles.filter(a => (a.type || 'Article') === filter);
 
   return (
     <div className="min-h-screen bg-[#FAF9F5]">
@@ -47,20 +43,6 @@ const News = () => {
         </div>
       </section>
 
-      {/* Filter tabs */}
-      <div className="bg-white border-b border-gray-200 sticky top-16 z-30">
-        <div className="container-custom px-4 py-3 flex gap-2 overflow-x-auto">
-          {tabs.map(t => (
-            <button key={t} onClick={() => setFilter(t)}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-colors ${
-                filter === t ? 'bg-primary text-white border-primary' : 'border-gray-200 text-gray-500 hover:border-primary hover:text-primary'
-              }`}>
-              {t}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Content */}
       <section className="py-10">
         <div className="container-custom px-4">
@@ -68,13 +50,13 @@ const News = () => {
             <div className="py-20 text-center">
               <div className="w-7 h-7 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
             </div>
-          ) : shown.length === 0 ? (
+          ) : articles.length === 0 ? (
             <div className="text-center py-20">
               <p className="text-gray-400 text-sm">No posts yet. Check back soon!</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {shown.map(a => (
+              {articles.map(a => (
                 <Link key={a._id} to={`/news/${a.slug}`} className="group">
                   <div className="card h-full flex flex-col hover:-translate-y-1 transition-transform duration-300">
                     {/* Image */}
