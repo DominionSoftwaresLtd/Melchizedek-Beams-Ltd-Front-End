@@ -1,18 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API, mediaUrl } from '../lib/api';
+import PageHero from '../components/common/PageHero';
 
 const TYPE_COLORS = {
-  Event:      'bg-purple-100 text-purple-700',
-  Devotional: 'bg-orange-100 text-orange-700',
-  Article:    'bg-[#E6F4F1] text-primary',
+  Event:      'bg-accent text-primary',
+  Devotional: 'bg-accent text-primary',
+  Article:    'bg-accent text-primary',
 };
 const CAT_COLORS = {
-  Devotionals:           'bg-orange-100 text-orange-700',
-  Events:                'bg-purple-100 text-purple-700',
+  Devotionals:           'bg-accent text-primary',
+  Events:                'bg-accent text-primary',
   Announcements:         'bg-blue-50 text-blue-700',
-  'Discipleship Insights':'bg-[#E6F4F1] text-primary',
+  'Discipleship Insights':'bg-accent text-primary',
   'Study Notes':          'bg-gray-100 text-gray-600',
 };
 
@@ -30,21 +31,20 @@ const News = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5]">
+    <div className="min-h-screen bg-cream">
 
       {/* Hero */}
-      <section className="bg-primary py-12 text-white">
-        <div className="container-custom text-center max-w-2xl mx-auto">
-          <span className="inline-block bg-[#D97706]/20 text-[#D97706] text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">From the Word</span>
-          <h1 className="text-white text-3xl md:text-4xl mb-3">News, Events & Devotionals</h1>
-          <p className="text-white/70 text-sm">
-            Fresh insights, upcoming events and devotional messages from the Melchizedek Beams community.
-          </p>
-        </div>
-      </section>
+            <PageHero
+        eyebrow="News & Devotionals"
+        title="News, Events & Devotionals"
+        crumb="News"
+        compact
+        image="/images/community/word-ministry-podium.webp"
+        lead="Articles, events and devotionals from our community."
+      />
 
       {/* Content */}
-      <section className="py-10">
+      <section className="py-14 md:py-20">
         <div className="container-custom px-4">
           {loading ? (
             <div className="py-20 text-center">
@@ -62,16 +62,16 @@ const News = () => {
                     {/* Image */}
                     {a.featuredImage && !a.featuredImage.includes('default') && (
                       <div className="aspect-[16/9] overflow-hidden bg-gray-100">
-                        <img src={a.featuredImage} alt={a.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <img loading="lazy" decoding="async" src={mediaUrl(a.featuredImage)} alt={a.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       </div>
                     )}
                     <div className="p-4 flex flex-col flex-grow">
                       {/* Type + category */}
                       <div className="flex gap-2 mb-2.5 flex-wrap">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${TYPE_COLORS[a.type||'Article']}`}>
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${TYPE_COLORS[a.type||'Article']}`}>
                           {a.type || 'Article'}
                         </span>
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${CAT_COLORS[a.category]||'bg-gray-100 text-gray-500'}`}>
+                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${CAT_COLORS[a.category]||'bg-gray-100 text-gray-500'}`}>
                           {a.category}
                         </span>
                       </div>
@@ -86,12 +86,12 @@ const News = () => {
                         </div>
                       )}
 
-                      <h5 className="text-sm font-bold leading-snug mb-2 line-clamp-2 group-hover:text-[#D97706] transition-colors">
+                      <h5 className="text-sm font-bold leading-snug mb-2 line-clamp-2 group-hover:text-secondary transition-colors">
                         {a.title}
                       </h5>
-                      <p className="text-gray-500 text-xs leading-relaxed line-clamp-2 flex-grow mb-3">{a.summary}</p>
+                      <p className="text-gray-600 text-sm leading-relaxed line-clamp-2 flex-grow mb-3">{a.summary}</p>
 
-                      <div className="flex items-center justify-between text-[11px] text-gray-400 pt-3 border-t border-gray-100">
+                      <div className="flex items-center justify-between text-xs text-gray-400 pt-3 border-t border-gray-100">
                         <span className="font-medium text-gray-600 truncate">{a.author}</span>
                         <span>{fmt(a.createdAt)}</span>
                       </div>

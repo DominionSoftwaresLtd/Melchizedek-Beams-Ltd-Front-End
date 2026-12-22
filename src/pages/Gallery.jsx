@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API, mediaUrl } from '../lib/api';
+import PageHero from '../components/common/PageHero';
 
 const COMMUNITY_FILES = new Set([
   'bible-study-workshop.jpg',
@@ -26,7 +27,7 @@ const COMMUNITY_FILES = new Set([
 const FALLBACK_GALLERY = Array.from(COMMUNITY_FILES).map((file, idx) => ({
   _id: `fallback-${idx}`,
   title: file.replace(/\.jpg$/i, '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-  imageUrl: `/images/community/${file}`,
+  imageUrl: `/images/community/${file.replace(/\.jpg$/i, '.webp')}`,
   caption: 'Moments of fellowship, discipleship, and community transformation.',
 }));
 
@@ -34,10 +35,10 @@ const resolveImageUrl = (url = '') => {
   if (url.startsWith('/uploads/gallery/')) {
     const file = url.replace('/uploads/gallery/', '');
     if (COMMUNITY_FILES.has(file)) {
-      return `/images/community/${file}`;
+      return `/images/community/${file.replace(/\.jpg$/i, '.webp')}`;
     }
   }
-  return url;
+  return mediaUrl(url);
 };
 
 const Gallery = () => {
@@ -65,29 +66,20 @@ const Gallery = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5]">
+    <div className="min-h-screen bg-cream">
 
       {/* Compact Hero with Background Photo */}
-      <section className="relative bg-primary py-6 md:py-8 text-white overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/community/fellowship-church-community.jpg')" }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-[#0F383E]/90 via-[#0F383E]/80 to-[#0F383E]/90"
-          aria-hidden="true"
-        />
-        <div className="container-custom relative z-10 text-center max-w-2xl mx-auto">
-          <h1 className="text-white text-2xl sm:text-3xl md:text-4xl font-bold mb-1.5">Moments of Ministry</h1>
-          <p className="text-white/80 text-xs sm:text-sm">
-            Snapshots from our discipleship journey — programmes, conferences, fellowships, and community life.
-          </p>
-        </div>
-      </section>
+            <PageHero
+        eyebrow="Gallery"
+        title="Gallery"
+        crumb="Gallery"
+        compact
+        image="/images/community/fellowship-church-community.webp"
+        lead="Moments from our programmes, conferences and community life."
+      />
 
       {/* Responsive Photo Grid: 2 cols mobile -> 3 sm -> 4 lg -> 5 xl */}
-      <section className="py-8 md:py-10">
+      <section className="py-8 md:py-14 md:py-20">
         <div className="container-custom px-4">
           {loading ? (
             <div className="py-20 text-center">
@@ -116,7 +108,7 @@ const Gallery = () => {
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2.5 sm:p-3">
-                    <p className="text-white text-[11px] sm:text-xs font-semibold line-clamp-2">{img.title}</p>
+                    <p className="text-white text-xs sm:text-xs font-semibold line-clamp-2">{img.title}</p>
                   </div>
                 </button>
               ))}
@@ -142,7 +134,7 @@ const Gallery = () => {
             </svg>
           </button>
           <div onClick={(e) => e.stopPropagation()} className="max-w-3xl w-full">
-            <img src={lightbox.imageUrl} alt={lightbox.title} className="w-full rounded-xl max-h-[80vh] object-contain" />
+            <img loading="lazy" decoding="async" src={lightbox.imageUrl} alt={lightbox.title} className="w-full rounded-xl max-h-[80vh] object-contain" />
             <p className="text-white text-sm text-center mt-3 font-semibold">{lightbox.title}</p>
             {lightbox.caption && <p className="text-white/60 text-xs text-center mt-1">{lightbox.caption}</p>}
           </div>

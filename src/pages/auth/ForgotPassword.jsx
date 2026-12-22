@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API } from '../../lib/api';
+import AuthLayout, { FormError } from '../../components/common/AuthLayout';
 
 const STEPS = { EMAIL: 'email', OTP: 'otp', RESET: 'reset', DONE: 'done' };
 
@@ -15,7 +16,6 @@ const ForgotPassword = () => {
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState('');
   const [devOtp, setDevOtp]       = useState(''); // shown in dev when email not configured
-  const navigate                  = useNavigate();
 
   const requestOtp = async (e) => {
     e.preventDefault();
@@ -58,7 +58,7 @@ const ForgotPassword = () => {
   const resetPassword = async (e) => {
     e.preventDefault();
     if (newPassword !== confirm) return setError('Passwords do not match.');
-    if (newPassword.length < 6)  return setError('Password must be at least 6 characters.');
+    if (newPassword.length < 8)  return setError('Password must be at least 8 characters.');
     setLoading(true); setError('');
     try {
       const res  = await fetch(`${API}/auth/reset-password`, {
@@ -76,45 +76,39 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-[80vh] bg-[#FAF9F5] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-
-        {/* Logo */}
-        <div className="text-center mb-7">
-          <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mx-auto mb-3">
-            <span className="text-white font-black text-base">MB</span>
-          </div>
-          <h2 className="text-xl font-bold text-primary">Reset Password</h2>
-          <p className="text-gray-500 text-sm mt-1">Melchizedek Beams Account</p>
-        </div>
-
+    <AuthLayout
+      title="Reset your password"
+      subtitle="Three quick steps: confirm your email, enter the code we send you, then choose a new password."
+      quote={{ text: '“Behold, I make all things new.”', ref: 'Revelation 21:5' }}
+      footer={<p>Remembered your password? <Link to="/signin" className="font-semibold text-secondary-dark hover:underline">Sign in</Link></p>}
+    >
         {/* Step indicator */}
-        <div className="flex items-center justify-center gap-2 mb-6">
+        <div className="flex items-center gap-2 mb-7">
           {[STEPS.EMAIL, STEPS.OTP, STEPS.RESET].map((s, i) => (
             <div key={s} className="flex items-center gap-2">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
                 step === s ? 'bg-primary text-white' :
-                Object.values(STEPS).indexOf(step) > Object.values(STEPS).indexOf(s) ? 'bg-[#D97706] text-white' : 'bg-gray-200 text-gray-400'
+                Object.values(STEPS).indexOf(step) > Object.values(STEPS).indexOf(s) ? 'bg-secondary text-white' : 'bg-gray-200 text-gray-400'
               }`}>{i + 1}</div>
-              {i < 2 && <div className="w-6 h-px bg-gray-300" />}
+              {i < 2 && <div className="w-10 h-px bg-gray-300" />}
             </div>
           ))}
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-          {error && <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-2.5 text-red-700 text-sm mb-4">{error}</div>}
+        <div className="card p-6 sm:p-8">
+          <FormError>{error}</FormError>
 
           {/* Step 1 — email */}
           {step === STEPS.EMAIL && (
             <form onSubmit={requestOtp} className="space-y-4">
-              <p className="text-gray-500 text-xs mb-2">Enter the email address on your account. We'll send a 6-digit code.</p>
+              <p className="text-gray-600 text-[15px] mb-2">Enter the email address on your account. We'll send a 6-digit code.</p>
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1">Email Address</label>
+                <label className="label">Email Address</label>
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email"
                   placeholder="your@email.com"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]" />
+                  className="input" />
               </div>
-              <button type="submit" disabled={loading} className="btn btn-primary w-full text-sm py-2.5 disabled:opacity-50">
+              <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
                 {loading ? 'Sending...' : 'Send OTP Code'}
               </button>
             </form>
@@ -123,7 +117,7 @@ const ForgotPassword = () => {
           {/* Step 2 — OTP */}
           {step === STEPS.OTP && (
             <form onSubmit={verifyOtp} className="space-y-4">
-              <p className="text-gray-500 text-xs mb-2">
+              <p className="text-gray-600 text-[15px] mb-2">
                 Enter the 6-digit code sent to <strong>{email}</strong>. It expires in 15 minutes.
               </p>
               {devOtp && (
@@ -132,12 +126,12 @@ const ForgotPassword = () => {
                 </div>
               )}
               <div>
-                <label className="block text-xs font-semibold text-primary mb-1">OTP Code</label>
+                <label className="label">OTP Code</label>
                 <input type="text" value={otp} onChange={(e) => setOtp(e.target.value)} required maxLength={6}
                   placeholder="123456"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-center tracking-[0.3em] font-mono font-bold text-lg focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]" />
+                  className="input text-center tracking-[0.4em] font-mono font-bold text-xl" inputMode="numeric" autoComplete="one-time-code" />
               </div>
-              <button type="submit" disabled={loading} className="btn btn-primary w-full text-sm py-2.5 disabled:opacity-50">
+              <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
                 {loading ? 'Verifying...' : 'Verify Code'}
               </button>
               <button type="button" onClick={() => setStep(STEPS.EMAIL)} className="text-xs text-gray-400 hover:text-primary w-full text-center mt-1">
@@ -149,19 +143,19 @@ const ForgotPassword = () => {
           {/* Step 3 — new password */}
           {step === STEPS.RESET && (
             <form onSubmit={resetPassword} className="space-y-4">
-              <p className="text-gray-500 text-xs mb-2">Choose a new password for your account.</p>
+              <p className="text-gray-600 text-[15px] mb-2">Choose a new password for your account.</p>
               {[
                 { label: 'New Password',     val: newPassword, set: setNewPassword },
                 { label: 'Confirm Password', val: confirm,     set: setConfirm },
               ].map(({ label, val, set }) => (
                 <div key={label}>
-                  <label className="block text-xs font-semibold text-primary mb-1">{label}</label>
-                  <input type="password" value={val} onChange={(e) => set(e.target.value)} required minLength={6}
+                  <label className="label">{label}</label>
+                  <input type="password" value={val} onChange={(e) => set(e.target.value)} required minLength={8}
                     placeholder="••••••••"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]" />
+                    className="input" />
                 </div>
               ))}
-              <button type="submit" disabled={loading} className="btn btn-primary w-full text-sm py-2.5 disabled:opacity-50">
+              <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
                 {loading ? 'Resetting...' : 'Reset Password'}
               </button>
             </form>
@@ -182,12 +176,7 @@ const ForgotPassword = () => {
           )}
         </div>
 
-        <p className="text-center text-xs text-gray-400 mt-4">
-          Remembered your password?{' '}
-          <Link to="/signin" className="text-[#D97706] font-semibold hover:underline">Sign In</Link>
-        </p>
-      </div>
-    </div>
+    </AuthLayout>
   );
 };
 

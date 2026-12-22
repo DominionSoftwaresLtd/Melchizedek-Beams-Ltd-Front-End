@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { SPECIALTY_GROUPS_VISION, FOUNDATIONAL_LOVE } from '../data/ministryIdentity';
+import PageHero from '../components/common/PageHero';
 
 const pillars = [
   {
@@ -8,7 +10,7 @@ const pillars = [
       'Equipping believers to share the Gospel with clarity and compassion, welcoming seekers into authentic fellowship and spiritual life.',
     iconPath:
       'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z',
-    iconBg: 'bg-[#E6F4F1]',
+    iconBg: 'bg-accent',
     iconColor: 'text-primary',
   },
   {
@@ -18,8 +20,8 @@ const pillars = [
       'Guiding laymen into disciplined, responsible study of God\'s Word — bridging foundational value gaps through prayer, devotion, and sound doctrine.',
     iconPath:
       'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
-    iconBg: 'bg-[#D97706]/10',
-    iconColor: 'text-[#D97706]',
+    iconBg: 'bg-secondary/10',
+    iconColor: 'text-secondary',
   },
   {
     title: 'Life Coaching & Micro-Groups',
@@ -38,8 +40,8 @@ const pillars = [
       'Raising faithful men and women equipped to serve as Ambassadors for Christ (2 Corinthians 5:20) and disciple others in their families, churches, and workplaces.',
     iconPath:
       'M13 10V3L4 14h7v7l9-11h-7z',
-    iconBg: 'bg-[#D97706]/10',
-    iconColor: 'text-[#D97706]',
+    iconBg: 'bg-secondary/10',
+    iconColor: 'text-secondary',
   },
 ];
 
@@ -56,67 +58,52 @@ const galleryMoments = [
   {
     title: 'Discipleship Study Tables',
     caption: 'Collaborative Word study and small-group mentoring across our cohorts.',
-    imageUrl: '/images/community/discipleship-study-tables.jpg',
+    imageUrl: '/images/community/discipleship-study-tables.webp',
   },
   {
     title: 'Interactive Bible Study Workshop',
     caption: 'Equipping laymen with inductive tools to handle Scripture responsibly.',
-    imageUrl: '/images/community/bible-study-workshop.jpg',
+    imageUrl: '/images/community/bible-study-workshop.webp',
   },
   {
     title: 'Cohort Graduation & Commissioning',
     caption: 'Celebrating believers completing structured tracks and stepping into leadership.',
-    imageUrl: '/images/community/discipleship-graduation-certificate.jpg',
+    imageUrl: '/images/community/discipleship-graduation-certificate.webp',
   },
 ];
 
 const Discipleship = () => {
   return (
-    <div className="min-h-screen bg-[#FAF9F5]">
+    <div className="min-h-screen bg-cream">
       {/* ── Hero ── */}
-      <section className="bg-primary text-white py-14">
-        <div className="container-custom text-center max-w-3xl mx-auto">
-          <span className="inline-block bg-[#D97706]/20 text-[#D97706] text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
-            Ministry Pillar · 2 Corinthians 5:20
-          </span>
-          <h1 className="text-white text-3xl md:text-4xl mb-3">Discipleship &amp; Leadership Multiplication</h1>
-          <p className="text-white/75 text-sm md:text-base leading-relaxed mb-6">
-            Multiplying grounded leaders equipped to serve as Ambassadors for Christ — advancing evangelism,
-            nurture, responsible Word study, life coaching, and community building beam by beam.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-3">
-            <Link to="/programmes" className="btn btn-primary text-sm py-2.5 px-6 justify-center">
-              Join a Discipleship Cohort
-            </Link>
-            <Link to="/resources" className="btn bg-white/10 border border-white/25 text-white hover:bg-white/20 text-sm py-2.5 px-6 justify-center">
-              Explore Study Resources
-            </Link>
-          </div>
-        </div>
-      </section>
+            <PageHero
+        eyebrow="2 Corinthians 5:20"
+        title="Discipleship"
+        crumb="Discipleship"
+        image="/images/community/discipleship-study-tables.webp"
+        lead="Raising grounded leaders who make disciples."
+      >
+        <Link to="/programmes" className="btn btn-primary btn-lg">Join a Discipleship Cohort</Link>
+        <Link to="/resources" className="btn btn-glass btn-lg">Explore Study Resources</Link>
+      </PageHero>
 
       {/* ── 4 Core Focus Areas ── */}
-      <section className="py-12 bg-white">
+      <section className="py-16 md:py-24 bg-white">
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-8">
-            <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">
+            <span className="inline-block bg-accent text-primary text-xs font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">
               How We Disciple
             </span>
-            <h2 className="text-2xl md:text-3xl mb-2">From First Steps to Multiplication</h2>
-            <p className="text-gray-500 text-sm">
-              Discipleship at Melchizedek Beams is intentional, relational, and deeply rooted in Scripture.
+            <h2 className="text-3xl md:text-4xl mb-4">From First Steps to Multiplication</h2>
+            <p className="text-gray-600 text-[15px]">
+              Discipleship at Melchizedeck Beams is intentional, relational, and deeply rooted in Scripture.
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
             {pillars.map((item) => (
               <div key={item.title} className="card p-5 flex flex-col">
-                <div className={`w-11 h-11 ${item.iconBg} rounded-xl flex items-center justify-center mb-3`}>
-                  <svg className={`w-5 h-5 ${item.iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={item.iconPath} />
-                  </svg>
-                </div>
-                <span className="text-[10px] font-bold text-[#D97706] uppercase tracking-wider mb-1">{item.scripture}</span>
+                <span className="text-xs font-bold text-secondary uppercase tracking-wider mb-1">{item.scripture}</span>
                 <h4 className="text-sm font-bold text-primary mb-2">{item.title}</h4>
                 <p className="text-gray-600 text-xs leading-relaxed">{item.description}</p>
               </div>
@@ -126,33 +113,33 @@ const Discipleship = () => {
       </section>
 
       {/* ── The Discipleship Process ── */}
-      <section className="py-12 bg-[#FAF9F5] border-t border-gray-100">
+      <section className="py-16 md:py-24 bg-cream border-t border-gray-100">
         <div className="container-custom">
           <div className="text-center max-w-2xl mx-auto mb-8">
-            <span className="inline-block bg-[#D97706]/10 text-[#D97706] text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">
+            <span className="inline-block bg-secondary/10 text-secondary text-xs font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">
               Our Growth Pathway
             </span>
-            <h2 className="text-2xl md:text-3xl mb-2">The Discipleship Process</h2>
-            <p className="text-gray-500 text-sm">
+            <h2 className="text-3xl md:text-4xl mb-4">The Discipleship Process</h2>
+            <p className="text-gray-600 text-[15px]">
               Every believer walks a clear spiritual growth journey — from encountering Christ to raising other disciple makers.
             </p>
           </div>
 
           <div className="max-w-4xl mx-auto rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-white mb-8">
-            <img
-              src="/images/discipleship-process.jpg"
+            <img loading="lazy" decoding="async"
+              src="/images/discipleship-process.webp"
               alt="The Discipleship Process — stages of spiritual maturity and multiplication"
               className="w-full h-auto object-contain"
               onError={(e) => { e.target.style.display = 'none'; }}
             />
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto mb-8">
             {stages.map((item) => (
               <div key={item.step} className="card p-5 border-t-4 border-t-primary">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-extrabold text-[#D97706]">STAGE {item.step}</span>
-                  <span className="text-[10px] font-semibold bg-[#E6F4F1] text-primary px-2.5 py-0.5 rounded-full">
+                  <span className="text-xs font-extrabold text-secondary">STAGE {item.step}</span>
+                  <span className="text-xs font-semibold bg-accent text-primary px-2.5 py-0.5 rounded-full">
                     {item.focus}
                   </span>
                 </div>
@@ -161,21 +148,30 @@ const Discipleship = () => {
               </div>
             ))}
           </div>
+
+          <div className="max-w-4xl mx-auto bg-white border border-primary/15 rounded-2xl p-6 text-center shadow-sm">
+            <span className="inline-block bg-accent text-primary text-xs font-bold px-3 py-0.5 rounded-full uppercase tracking-wider mb-2">
+              {SPECIALTY_GROUPS_VISION.title} · {FOUNDATIONAL_LOVE.scriptures.join(' · ')}
+            </span>
+            <p className="text-primary text-sm md:text-base font-semibold leading-relaxed">
+              &ldquo;{SPECIALTY_GROUPS_VISION.statement}&rdquo;
+            </p>
+          </div>
         </div>
       </section>
 
       {/* ── Discipleship in Action ── */}
-      <section className="py-12 bg-white border-t border-gray-100">
+      <section className="py-16 md:py-24 bg-white border-t border-gray-100">
         <div className="container-custom">
           <div className="text-center max-w-xl mx-auto mb-8">
-            <h2 className="text-2xl md:text-3xl mb-2">Discipleship in Action</h2>
-            <p className="text-gray-500 text-sm">Moments from our study tables, workshops, and cohort graduations.</p>
+            <h2 className="text-3xl md:text-4xl mb-4">Discipleship in Action</h2>
+            <p className="text-gray-600 text-[15px]">Moments from our study tables, workshops, and cohort graduations.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-5 max-w-5xl mx-auto">
             {galleryMoments.map((m) => (
               <div key={m.title} className="card overflow-hidden flex flex-col group">
                 <div className="aspect-[4/3] overflow-hidden bg-gray-100">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={m.imageUrl}
                     alt={m.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -183,7 +179,7 @@ const Discipleship = () => {
                 </div>
                 <div className="p-4">
                   <h5 className="text-sm font-bold text-primary mb-1">{m.title}</h5>
-                  <p className="text-gray-500 text-xs leading-relaxed">{m.caption}</p>
+                  <p className="text-gray-600 text-sm leading-relaxed">{m.caption}</p>
                 </div>
               </div>
             ))}
@@ -192,7 +188,7 @@ const Discipleship = () => {
       </section>
 
       {/* ── Bottom CTA ── */}
-      <section className="py-12 bg-primary">
+      <section className="py-16 md:py-24 bg-primary">
         <div className="container-custom text-center max-w-xl mx-auto">
           <h2 className="text-white text-2xl mb-3">Ready to Grow &amp; Multiply?</h2>
           <p className="text-white/75 text-sm mb-6">

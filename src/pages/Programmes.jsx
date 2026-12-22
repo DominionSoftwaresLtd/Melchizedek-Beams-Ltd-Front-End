@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API } from '../lib/api';
+import PageHero from '../components/common/PageHero';
 
 const STATIC_TRACKS = [
   {
@@ -20,7 +21,7 @@ const STATIC_TRACKS = [
   {
     id: 'pillar-beams',
     beamType: 'Pillar Beams',
-    title: 'Melchizedek Leadership Cohort',
+    title: 'Melchizedeck Leadership Cohort',
     duration: '12 Weeks',
     format: 'Cohort-based',
     status: 'Applications Open',
@@ -82,8 +83,8 @@ const STATIC_TRACKS = [
 const statusStyles = {
   open:         'bg-green-100 text-green-700',
   applications: 'bg-amber-50 text-amber-700',
-  upcoming:     'bg-[#E6F4F1] text-[#0F383E]',
-  active:       'bg-[#0F383E]/10 text-[#0F383E]',
+  upcoming:     'bg-accent text-primary',
+  active:       'bg-primary/10 text-primary',
 };
 
 /* ── Enroll Modal ── */
@@ -131,7 +132,7 @@ const EnrollModal = ({ track, programmeId, onClose }) => {
         {/* Header */}
         <div className="bg-primary px-6 py-4 flex items-center justify-between">
           <div>
-            <p className="text-[#D97706] text-xs font-bold uppercase tracking-wider">{track.beamType}</p>
+            <p className="text-secondary text-xs font-bold uppercase tracking-wider">{track.beamType}</p>
             <h4 className="text-white text-base font-bold leading-tight">{track.title}</h4>
           </div>
           <button onClick={onClose} className="text-white/60 hover:text-white p-1">
@@ -150,7 +151,7 @@ const EnrollModal = ({ track, programmeId, onClose }) => {
                 </svg>
               </div>
               <h4 className="text-lg font-bold text-primary mb-2">Application Submitted!</h4>
-              <p className="text-gray-500 text-sm mb-4">
+              <p className="text-gray-600 text-[15px] mb-4">
                 Thank you! The admin will review your application and contact you. Once approved, your account will be created.
               </p>
               <button onClick={onClose} className="btn btn-primary text-sm px-6 py-2">Close</button>
@@ -175,7 +176,7 @@ const EnrollModal = ({ track, programmeId, onClose }) => {
                     onChange={handle}
                     placeholder={placeholder}
                     required
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]"
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary"
                   />
                 </div>
               ))}
@@ -189,7 +190,7 @@ const EnrollModal = ({ track, programmeId, onClose }) => {
                   rows={3}
                   required
                   placeholder="Tell us briefly about your spiritual journey and what you hope to gain..."
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706] resize-none"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary resize-none"
                 />
               </div>
 
@@ -215,26 +216,13 @@ const TrackCard = ({ track, dbProgrammes, onEnroll }) => {
       {/* Header */}
       <div className="bg-primary px-4 py-3.5">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[#D97706] text-[10px] font-bold uppercase tracking-wider">{track.beamType}</span>
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusStyles[track.statusKey]}`}>
+          <span className="text-secondary text-xs font-bold uppercase tracking-wider">{track.beamType}</span>
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${statusStyles[track.statusKey]}`}>
             {track.status}
           </span>
         </div>
         <h4 className="text-white text-sm font-bold leading-snug">{track.title}</h4>
-        <div className="flex gap-3 mt-2 text-[11px] text-white/60">
-          <span className="flex items-center gap-1">
-            <svg className="w-3 h-3 text-[#D97706]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            {track.duration}
-          </span>
-          <span className="flex items-center gap-1">
-            <svg className="w-3 h-3 text-[#D97706]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            {track.format}
-          </span>
-        </div>
+        <p className="mt-2 text-xs text-white/60">{track.duration} · {track.format}</p>
       </div>
 
       {/* Body */}
@@ -242,10 +230,10 @@ const TrackCard = ({ track, dbProgrammes, onEnroll }) => {
         <p className="text-gray-600 text-xs leading-relaxed mb-3">{track.description}</p>
 
         <div className="mb-4 flex-grow">
-          <p className="text-[10px] font-bold text-primary uppercase tracking-wider mb-1.5">What You'll Cover</p>
+          <p className="text-xs font-bold text-primary uppercase tracking-wider mb-1.5">What You'll Cover</p>
           <div className="flex flex-wrap gap-1">
             {track.topics.map((t) => (
-              <span key={t} className="bg-[#E6F4F1] text-primary text-[10px] font-medium px-2 py-0.5 rounded-full">{t}</span>
+              <span key={t} className="bg-accent text-primary text-xs font-medium px-2 py-0.5 rounded-full">{t}</span>
             ))}
           </div>
         </div>
@@ -280,27 +268,22 @@ const Programmes = () => {
   const closeEnroll = () => setEnrollTarget(null);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5]">
+    <div className="min-h-screen bg-cream">
 
       {/* ── Hero ── */}
-      <section className="bg-primary text-white py-12">
-        <div className="container-custom text-center max-w-2xl mx-auto">
-          <span className="inline-block bg-[#D97706]/20 text-[#D97706] text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
-            Discipleship Tracks
-          </span>
-          <h1 className="text-white text-3xl md:text-4xl mb-3">Structured Growth, Beam by Beam</h1>
-          <p className="text-white/70 text-sm leading-relaxed mb-6 max-w-xl mx-auto">
-            Raising grounded leaders through discipleship multiplication as Ambassadors for Christ — equipping specialty groups (Ephesians 4:16) to address meaningful needs and restore believers in the marketplace (1 Peter 2:9).
-          </p>
-          <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3">
-            <a href="#tracks" className="btn btn-primary text-sm py-2.5 px-5 w-full sm:w-auto justify-center">Browse Tracks</a>
-            <Link to="/about" className="btn bg-white/10 border border-white/20 text-white hover:bg-white/20 text-sm py-2.5 px-5 w-full sm:w-auto justify-center">Learn About Us</Link>
-          </div>
-        </div>
-      </section>
+            <PageHero
+        eyebrow="Programmes"
+        title="Our Programmes"
+        crumb="Programmes"
+        image="/images/community/leadership-training-delegates.webp"
+        lead="Structured tracks for every stage of your walk with Christ."
+      >
+        <a href="#tracks" className="btn btn-primary btn-lg">Browse Tracks</a>
+        <Link to="/about" className="btn btn-glass btn-lg">Learn About Us</Link>
+      </PageHero>
 
       {/* ── Beam type strip ── */}
-      <section className="bg-[#E6F4F1] border-b border-gray-200">
+      <section className="bg-accent border-b border-gray-200">
         <div className="container-custom py-5 px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             {[
@@ -311,7 +294,7 @@ const Programmes = () => {
             ].map((item) => (
               <div key={item.label} className="py-1">
                 <p className="text-primary font-bold text-xs">{item.label}</p>
-                <p className="text-gray-500 text-[11px] mt-0.5">{item.sub}</p>
+                <p className="text-gray-500 text-xs mt-0.5">{item.sub}</p>
               </div>
             ))}
           </div>
@@ -319,10 +302,10 @@ const Programmes = () => {
       </section>
 
       {/* ── 3-column track cards ── */}
-      <section id="tracks" className="py-12">
+      <section id="tracks" className="py-16 md:py-24">
         <div className="container-custom">
           <div className="text-center max-w-xl mx-auto mb-8">
-            <h2 className="text-2xl md:text-3xl mb-2">Our Cohort Tracks</h2>
+            <h2 className="text-3xl md:text-4xl mb-4">Our Cohort Tracks</h2>
             <p className="text-gray-600 text-sm">
               Six structured tracks. Choose the beam that fits your season of growth.
             </p>
@@ -342,10 +325,10 @@ const Programmes = () => {
       </section>
 
       {/* ── How It Works ── */}
-      <section className="py-12 bg-white border-t border-gray-200">
+      <section className="py-16 md:py-24 bg-white border-t border-gray-200">
         <div className="container-custom">
           <div className="text-center max-w-xl mx-auto mb-8">
-            <h2 className="text-2xl md:text-3xl mb-2">How It Works</h2>
+            <h2 className="text-3xl md:text-4xl mb-4">How It Works</h2>
             <p className="text-gray-600 text-sm">From application to graduation, every step is intentional.</p>
           </div>
           <div className="grid md:grid-cols-4 gap-6">
@@ -356,11 +339,11 @@ const Programmes = () => {
               { step: '04', title: 'Grow & Multiply', desc: 'Complete the track, track your progress, and download your certificate upon graduation.' },
             ].map((item) => (
               <div key={item.step} className="text-center">
-                <div className="w-11 h-11 rounded-full bg-[#E6F4F1] border-2 border-[#D97706]/30 flex items-center justify-center mx-auto mb-3">
-                  <span className="text-[#D97706] font-bold text-sm">{item.step}</span>
+                <div className="w-11 h-11 rounded-full bg-accent border-2 border-secondary/30 flex items-center justify-center mx-auto mb-3">
+                  <span className="text-secondary font-bold text-sm">{item.step}</span>
                 </div>
                 <h5 className="text-sm font-bold mb-1.5">{item.title}</h5>
-                <p className="text-gray-500 text-xs leading-relaxed">{item.desc}</p>
+                <p className="text-gray-600 text-sm leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -368,7 +351,7 @@ const Programmes = () => {
       </section>
 
       {/* ── Bottom CTA ── */}
-      <section className="py-12 bg-primary">
+      <section className="py-16 md:py-24 bg-primary">
         <div className="container-custom text-center max-w-xl mx-auto">
           <h2 className="text-white text-2xl mb-3">Not Sure Where to Start?</h2>
           <p className="text-white/70 text-sm mb-6">Reach out and a programme coordinator will help you find the right track.</p>

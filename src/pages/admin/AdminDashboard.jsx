@@ -1,14 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API, mediaUrl } from '../../lib/api';
 const ah   = (token) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
 
 /* ── Time-based greeting ── */
 const greeting = (name) => {
   const h = new Date().getHours();
   const g = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
-  return `${g}, ${name || 'Admin'} 👋`;
+  return `${g}, ${name || 'Admin'}`;
 };
 
 /* ── Shared status badge ── */
@@ -19,7 +19,7 @@ const SBadge = ({ s }) => {
 };
 
 /* ── File or URL upload input ── */
-const MediaInput = ({ label, urlVal, onUrl, onFile, accept = 'image/*', token, uploadType = 'articles' }) => {
+const MediaInput = ({ label, urlVal, onUrl, accept = 'image/*', token, uploadType = 'articles' }) => {
   const [mode, setMode]       = useState('url');
   const [uploading, setUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState('');
@@ -30,7 +30,6 @@ const MediaInput = ({ label, urlVal, onUrl, onFile, accept = 'image/*', token, u
     try {
       const formData = new FormData();
       formData.append('image', file);
-      const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '');
       const res  = await fetch(`${API}/upload?type=${uploadType}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
@@ -38,7 +37,7 @@ const MediaInput = ({ label, urlVal, onUrl, onFile, accept = 'image/*', token, u
       });
       const data = await res.json();
       if (data.success) {
-        const fullUrl = `${BASE_URL}${data.url}`;
+        const fullUrl = mediaUrl(data.url); // backend now returns absolute URLs; older relative paths are resolved
         setUploadedUrl(fullUrl);
         onUrl(fullUrl); // pass the URL up like a normal URL input
       } else {
@@ -67,14 +66,14 @@ const MediaInput = ({ label, urlVal, onUrl, onFile, accept = 'image/*', token, u
       {mode === 'url' ? (
         <input type="url" value={urlVal} onChange={(e) => onUrl(e.target.value)}
           placeholder="https://..."
-          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#D97706]/40" />
+          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
       ) : (
         <div>
           <input type="file" accept={accept}
             onChange={(e) => handleFile(e.target.files[0])}
             disabled={uploading}
-            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs file:mr-2 file:text-xs file:font-semibold file:bg-[#E6F4F1] file:text-primary file:border-0 file:rounded file:py-1 file:px-2 disabled:opacity-50" />
-          {uploading && <p className="text-xs text-[#D97706] mt-1">Uploading...</p>}
+            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs file:mr-2 file:text-xs file:font-semibold file:bg-accent file:text-primary file:border-0 file:rounded file:py-1 file:px-2 disabled:opacity-50" />
+          {uploading && <p className="text-xs text-secondary mt-1">Uploading...</p>}
           {uploadedUrl && !uploading && (
             <div className="flex items-center gap-2 mt-1.5">
               <img src={uploadedUrl} alt="Preview" className="w-12 h-12 rounded object-cover border border-gray-200" />
@@ -107,7 +106,7 @@ const RegistrationsTab = ({ token }) => {
     if (data.success) {
       setItems(p => p.map(r => r._id === id ? { ...r, status: action==='approve'?'Approved':'Rejected' } : r));
       if (action === 'approve' && data.tempPassword)
-        alert(`✅ Approved!\n\nTemp password sent to ${data.data.email}:\n${data.tempPassword}\n\n(Email also sent automatically)`);
+        alert(`Approved.\n\nTemp password sent to ${data.data.email}:\n${data.tempPassword}\n\n(Email also sent automatically)`);
     } else alert(data.message);
     setActing(a => { const n={...a}; delete n[id]; return n; });
   };
@@ -130,7 +129,7 @@ const RegistrationsTab = ({ token }) => {
                     <SBadge s={r.status} />
                   </div>
                   <p className="text-xs text-gray-500 truncate">{r.email} · {r.phone}</p>
-                  <p className="text-xs text-[#D97706] font-semibold mt-0.5">{r.programmeName}</p>
+                  <p className="text-xs text-secondary font-semibold mt-0.5">{r.programmeName}</p>
                   {r.statementOfIntent && <p className="text-xs text-gray-400 mt-1 italic line-clamp-2">"{r.statementOfIntent}"</p>}
                   <p className="text-[11px] text-gray-300 mt-1">{new Date(r.createdAt).toLocaleDateString()}</p>
                 </div>
@@ -178,7 +177,7 @@ const StudentsTab = ({ token }) => {
     const res  = await fetch(`${API}/students/${sid}/certificate`, { method:'POST', headers: ah(token), body: JSON.stringify({ programmeId }) });
     const data = await res.json();
     if (data.success) {
-      alert(`✅ Certificate issued for ${data.certificate.studentName}`);
+      alert(`Certificate issued for ${data.certificate.studentName}`);
       setStudents(p => p.map(s => s._id===sid ? { ...s, progress: s.progress.map(pr => pr.programmeId?._id?.toString()===programmeId ? {...pr,certificateIssued:true} : pr) } : s));
     } else alert(data.message);
   };
@@ -210,18 +209,18 @@ const StudentsTab = ({ token }) => {
                 return (
                   <div key={i} className="px-4 pb-4 border-t border-gray-100">
                     <div className="flex items-center justify-between mt-3 mb-2">
-                      <p className="text-xs font-bold text-[#D97706]">{prog.programmeId?.title||prog.programmeName}</p>
+                      <p className="text-xs font-bold text-secondary">{prog.programmeId?.title||prog.programmeName}</p>
                       <span className="text-xs text-gray-400">{prog.percentComplete||0}%</span>
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-1.5 mb-3">
-                      <div className="bg-[#D97706] h-1.5 rounded-full" style={{width:`${prog.percentComplete||0}%`}} />
+                      <div className="bg-secondary h-1.5 rounded-full" style={{width:`${prog.percentComplete||0}%`}} />
                     </div>
                     {mods.map(mod => {
                       const done = prog.completedModules?.includes(mod);
                       return (
                         <div key={mod} className="flex items-center justify-between text-xs py-0.5">
                           <span className={done?'text-green-600 font-medium':'text-gray-500'}>{done?'✓ ':'○ '}{mod}</span>
-                          {!done && <button onClick={()=>markModule(s._id,pid,mod)} className="text-[10px] text-[#D97706] hover:underline font-semibold">Mark Complete</button>}
+                          {!done && <button onClick={()=>markModule(s._id,pid,mod)} className="text-[10px] text-secondary hover:underline font-semibold">Mark Complete</button>}
                         </div>
                       );
                     })}
@@ -306,7 +305,7 @@ const NewsTab = ({ token }) => {
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-primary mb-1">Title</label>
                 <input required value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))} placeholder="Title"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#D97706]/40" />
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-primary mb-1">Category</label>
@@ -318,7 +317,7 @@ const NewsTab = ({ token }) => {
               <div>
                 <label className="block text-xs font-semibold text-primary mb-1">Author</label>
                 <input value={form.author} onChange={e=>setForm(f=>({...f,author:e.target.value}))} placeholder="Author name"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#D97706]/40" />
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
               </div>
             </div>
 
@@ -332,7 +331,7 @@ const NewsTab = ({ token }) => {
                 <div>
                   <label className="block text-xs font-semibold text-primary mb-1">Venue</label>
                   <input value={form.eventVenue} onChange={e=>setForm(f=>({...f,eventVenue:e.target.value}))} placeholder="Location or Online"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#D97706]/40" />
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
                 </div>
               </div>
             )}
@@ -341,27 +340,26 @@ const NewsTab = ({ token }) => {
               <label className="block text-xs font-semibold text-primary mb-1">Summary</label>
               <textarea required value={form.summary} onChange={e=>setForm(f=>({...f,summary:e.target.value}))} rows={2}
                 placeholder="Short summary shown in listings..."
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-[#D97706]/40" />
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-secondary/40" />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-primary mb-1">Full Content / Message</label>
               <textarea required value={form.content} onChange={e=>setForm(f=>({...f,content:e.target.value}))} rows={5}
                 placeholder="Write the full article, devotional or event details here..."
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-[#D97706]/40" />
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-secondary/40" />
             </div>
 
             <MediaInput label="Featured Image (poster / banner)"
               urlVal={form.imageUrl}
               onUrl={v=>setForm(f=>({...f,imageUrl:v}))}
-              onFile={f=>setImageFile(f)}
               accept="image/*"
               token={token}
               uploadType="articles"
             />
 
             <div className="flex items-center gap-2">
-              <input type="checkbox" id="pub" checked={form.published} onChange={e=>setForm(f=>({...f,published:e.target.checked}))} className="w-4 h-4 accent-[#D97706]" />
+              <input type="checkbox" id="pub" checked={form.published} onChange={e=>setForm(f=>({...f,published:e.target.checked}))} className="w-4 h-4 accent-secondary" />
               <label htmlFor="pub" className="text-xs text-gray-600">Publish immediately</label>
             </div>
 
@@ -377,12 +375,12 @@ const NewsTab = ({ token }) => {
           {items.map(a => (
             <div key={a._id} className="card p-4 flex items-center gap-4">
               {a.featuredImage && !a.featuredImage.startsWith('/images/articles/default') && (
-                <img src={a.featuredImage} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                <img src={mediaUrl(a.featuredImage)} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
               )}
               <div className="flex-grow min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-0.5">
                   <p className="text-sm font-semibold text-primary truncate">{a.title}</p>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${a.type==='Event'?'bg-purple-100 text-purple-700':a.type==='Devotional'?'bg-orange-100 text-orange-700':'bg-[#E6F4F1] text-primary'}`}>{a.type||'Article'}</span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${a.type==='Event'?'bg-purple-100 text-purple-700':a.type==='Devotional'?'bg-orange-100 text-orange-700':'bg-accent text-primary'}`}>{a.type||'Article'}</span>
                   {!a.published && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Draft</span>}
                 </div>
                 <p className="text-xs text-gray-400">{a.author} · {new Date(a.createdAt).toLocaleDateString()}</p>
@@ -430,7 +428,7 @@ const GalleryTab = ({ token }) => {
             <div>
               <label className="block text-xs font-semibold text-primary mb-1">Image Title</label>
               <input required value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))} placeholder="e.g. Leadership Summit 2026"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#D97706]/40" />
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
             </div>
             <div>
               <label className="block text-xs font-semibold text-primary mb-1">Category</label>
@@ -440,7 +438,7 @@ const GalleryTab = ({ token }) => {
               </select>
             </div>
           </div>
-          <MediaInput label="Image" urlVal={form.imageUrl} onUrl={v=>setForm(f=>({...f,imageUrl:v}))} onFile={f=>setImageFile(f)}
+          <MediaInput label="Image" urlVal={form.imageUrl} onUrl={v=>setForm(f=>({...f,imageUrl:v}))}
             token={token} uploadType="gallery" />
           <button type="submit" disabled={saving} className="btn btn-primary text-xs py-2 px-5 disabled:opacity-50">
             {saving?'Adding...':'Add Image'}
@@ -451,7 +449,7 @@ const GalleryTab = ({ token }) => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {items.map(img => (
             <div key={img._id} className="relative group rounded-xl overflow-hidden bg-gray-100 aspect-square">
-              <img src={img.imageUrl} alt={img.title} className="w-full h-full object-cover" />
+              <img src={mediaUrl(img.imageUrl)} alt={img.title} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2">
                 <p className="text-white text-[11px] font-semibold text-center line-clamp-2">{img.title}</p>
                 <button onClick={()=>del(img._id)} className="bg-red-500 text-white text-[10px] px-3 py-1 rounded-full hover:bg-red-600">Delete</button>
@@ -499,7 +497,7 @@ const ResourcesTab = ({ token }) => {
             <div key={n}>
               <label className="block text-xs font-semibold text-primary mb-1">{l}</label>
               <input value={form[n]} onChange={e=>setForm(f=>({...f,[n]:e.target.value}))} placeholder={p} required
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#D97706]/40" />
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
             </div>
           ))}
           <div>
@@ -529,7 +527,7 @@ const ResourcesTab = ({ token }) => {
                 <p className="text-sm font-semibold text-primary truncate">{r.title}</p>
                 <p className="text-xs text-gray-400">{r.provider} · {r.category}</p>
               </div>
-              <a href={r.externalUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-[#D97706] hover:underline shrink-0">Open →</a>
+              <a href={r.externalUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-secondary hover:underline shrink-0">Open →</a>
             </div>
           ))}
         </div>
@@ -583,7 +581,7 @@ const MessagesTab = ({ token }) => {
                     <SBadge s={m.status} />
                   </div>
                   <p className="text-xs text-gray-400 mt-0.5">{m.email}{m.phone && ` · ${m.phone}`}</p>
-                  <p className="text-xs text-[#D97706] font-semibold mt-0.5">{m.subject}</p>
+                  <p className="text-xs text-secondary font-semibold mt-0.5">{m.subject}</p>
                   <p className="text-[11px] text-gray-300 mt-0.5">{new Date(m.createdAt).toLocaleDateString()}</p>
                 </div>
                 <svg className={`w-4 h-4 text-gray-400 shrink-0 mt-1 transition-transform ${expanded===m._id?'rotate-180':''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -597,7 +595,7 @@ const MessagesTab = ({ token }) => {
                     {m.status==='New' && (
                       <button onClick={()=>markRead(m._id)} className="btn bg-blue-600 text-white text-xs py-1.5 px-3 hover:bg-blue-700">Mark as Read</button>
                     )}
-                    <a href={`mailto:${m.email}?subject=Re: ${m.subject}`} className="btn bg-[#E6F4F1] text-primary text-xs py-1.5 px-3 hover:bg-[#C7E8E2]">Reply by Email</a>
+                    <a href={`mailto:${m.email}?subject=Re: ${m.subject}`} className="btn bg-accent text-primary text-xs py-1.5 px-3 hover:bg-accent-dark">Reply by Email</a>
                     <button onClick={()=>del(m._id)} className="btn bg-red-50 text-red-600 text-xs py-1.5 px-3 hover:bg-red-100">Delete</button>
                   </div>
                 </div>
@@ -635,7 +633,7 @@ const AdminDashboard = () => {
   const [tab, setTab] = useState('Registrations');
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5]">
+    <div className="min-h-screen bg-cream">
 
       {/* ── Top bar ── */}
       <div className="bg-primary text-white">
@@ -643,12 +641,12 @@ const AdminDashboard = () => {
           <div>
             <h2 className="text-white text-base md:text-lg font-bold leading-tight">{greeting(user?.name?.split(' ')[0])}</h2>
             <p className="text-white/55 text-xs mt-0.5 hidden sm:block">
-              Melchizedek Beams Ltd Admin Panel · {user?.email}
+              Melchizedeck Beams Ltd Admin Panel · {user?.email}
             </p>
           </div>
           <button
             onClick={logout}
-            className="btn text-xs py-2 px-4 border-2 border-white/30 text-white hover:bg-[#D97706] hover:border-[#D97706] transition-all whitespace-nowrap"
+            className="btn text-xs py-2 px-4 border-2 border-white/30 text-white hover:bg-secondary hover:border-secondary transition-all whitespace-nowrap"
           >
             Sign Out
           </button>
@@ -660,7 +658,7 @@ const AdminDashboard = () => {
         <div className="container-custom px-4 py-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-[#D97706] text-[10px] font-bold uppercase tracking-widest mb-0.5">Admin Dashboard</p>
+              <p className="text-secondary text-[10px] font-bold uppercase tracking-widest mb-0.5">Admin Dashboard</p>
               <p className="text-primary text-sm font-semibold">
                 Manage enrollments, students, content and communications — all in one place.
               </p>
@@ -668,8 +666,8 @@ const AdminDashboard = () => {
             {/* Quick stats pills */}
             <div className="flex flex-wrap gap-2 text-[11px]">
               {[
-                { label:'Programmes', val:'6', bg:'bg-[#E6F4F1] text-primary' },
-                { label:'Admin',      val:'1', bg:'bg-[#D97706]/10 text-[#B45309]' },
+                { label:'Programmes', val:'6', bg:'bg-accent text-primary' },
+                { label:'Admin',      val:'1', bg:'bg-secondary/10 text-secondary-dark' },
               ].map(({label,val,bg})=>(
                 <span key={label} className={`${bg} px-3 py-1 rounded-full font-bold`}>{val} {label}</span>
               ))}

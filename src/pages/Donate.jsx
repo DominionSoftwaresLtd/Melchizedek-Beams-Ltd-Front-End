@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API } from '../lib/api';
 
 const AMOUNTS = [100, 500, 1000, 2500, 5000];
 const CAUSES  = ['General Ministry', 'Discipleship Materials', 'Mission Outreaches', 'Other'];
@@ -70,12 +70,12 @@ const Donate = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5]">
+    <div className="min-h-screen bg-cream">
 
       {/* Hero */}
-      <section className="bg-primary py-12 text-white">
+      <section className="bg-primary py-16 md:py-24 text-white">
         <div className="container-custom text-center max-w-2xl mx-auto">
-          <span className="inline-block bg-[#D97706]/20 text-[#D97706] text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">Give</span>
+          <span className="inline-block bg-secondary/20 text-secondary text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">Give</span>
           <h1 className="text-white text-3xl md:text-4xl mb-3">Support Our Ministry</h1>
           <p className="text-white/70 text-sm leading-relaxed">
             Your generosity directly funds discipleship programmes, ministry materials and outreaches
@@ -89,7 +89,7 @@ const Donate = () => {
 
           {/* Test credentials banner */}
           <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-6 text-xs text-amber-800">
-            <p className="font-bold mb-1">🧪 M-Pesa Test Mode</p>
+            <p className="font-bold mb-1">M-Pesa test mode</p>
             <p>Use phone <span className="font-mono font-bold">0798398350</span> to simulate payment.</p>
             <p>Any M-Pesa code (e.g. <span className="font-mono font-bold">QK4ABC12DE</span>) can be entered to confirm.</p>
           </div>
@@ -125,7 +125,7 @@ const Donate = () => {
                     {customAmount && (
                       <input type="number" name="amount" value={form.amount} onChange={handle}
                         placeholder="Enter amount in KES" min={10}
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]" />
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary" />
                     )}
                   </div>
                 </div>
@@ -142,7 +142,7 @@ const Donate = () => {
                 {/* Anonymous toggle */}
                 <div className="flex items-center gap-2">
                   <input type="checkbox" id="anon" name="anonymous" checked={form.anonymous} onChange={handle}
-                    className="w-4 h-4 accent-[#D97706]" />
+                    className="w-4 h-4 accent-secondary" />
                   <label htmlFor="anon" className="text-xs text-gray-600">Give anonymously</label>
                 </div>
 
@@ -156,7 +156,7 @@ const Donate = () => {
                       <div key={name}>
                         <label className="block text-xs font-semibold text-primary mb-1">{label}</label>
                         <input type={type} name={name} value={form[name]} onChange={handle} placeholder={placeholder}
-                          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]" />
+                          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary" />
                       </div>
                     ))}
                   </>
@@ -167,8 +167,8 @@ const Donate = () => {
                   <label className="block text-xs font-semibold text-primary mb-1">M-Pesa Phone Number</label>
                   <input type="tel" name="phone" value={form.phone} onChange={handle} required
                     placeholder="07XX XXX XXX"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]" />
-                  <p className="text-[11px] text-gray-400 mt-1">An STK push will be sent to this number.</p>
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary" />
+                  <p className="text-xs text-gray-400 mt-1">An STK push will be sent to this number.</p>
                 </div>
 
                 <button type="submit" disabled={loading}
@@ -183,13 +183,13 @@ const Donate = () => {
           {step === 'pending' && (
             <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
               <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-[#E6F4F1] rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 bg-accent rounded-full flex items-center justify-center mx-auto mb-4">
                   <svg className="w-8 h-8 text-primary animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
                 </div>
                 <h4 className="font-bold text-primary mb-1">Check Your Phone</h4>
-                <p className="text-gray-500 text-sm">{resultMsg}</p>
+                <p className="text-gray-600 text-[15px]">{resultMsg}</p>
                 <p className="text-gray-400 text-xs mt-2">
                   Enter your M-Pesa PIN when prompted on <strong>{form.phone}</strong>.
                   Then enter the transaction code below.
@@ -203,7 +203,7 @@ const Donate = () => {
                   <label className="block text-xs font-semibold text-primary mb-1">M-Pesa Transaction Code</label>
                   <input type="text" value={txCode} onChange={(e) => setTxCode(e.target.value.toUpperCase())} required
                     placeholder="e.g. QK4ABC12DE"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]" />
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary" />
                 </div>
                 <button type="submit" disabled={loading} className="btn btn-primary w-full text-sm py-3 disabled:opacity-50 justify-center">
                   {loading ? 'Confirming...' : 'Confirm Payment'}
@@ -224,8 +224,8 @@ const Donate = () => {
                 </svg>
               </div>
               <h3 className="font-bold text-primary text-xl mb-2">Thank You!</h3>
-              <p className="text-gray-500 text-sm mb-1">Your donation has been received.</p>
-              <p className="text-gray-500 text-sm mb-5">A thank-you receipt has been sent to <strong>{form.email || 'your email'}</strong>.</p>
+              <p className="text-gray-600 text-[15px] mb-1">Your donation has been received.</p>
+              <p className="text-gray-600 text-[15px] mb-5">A thank-you receipt has been sent to <strong>{form.email || 'your email'}</strong>.</p>
               <p className="text-primary text-xs italic mb-6">"Each of you should give what you have decided in your heart to give, for God loves a cheerful giver." — 2 Corinthians 9:7</p>
               <button onClick={() => { setStep('form'); setForm({ donorName:'', email:'', phone:'', amount:'', cause:'General Ministry', anonymous:false }); }}
                 className="btn btn-primary text-sm px-8 py-2.5 w-full sm:w-auto justify-center">

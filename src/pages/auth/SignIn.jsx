@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import AuthLayout, { FormError } from '../../components/common/AuthLayout';
 
 const SignIn = () => {
   const [form, setForm]       = useState({ email: '', password: '' });
+  const [showPw, setShowPw]   = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
   const { login }             = useAuth();
@@ -30,71 +32,43 @@ const SignIn = () => {
   };
 
   return (
-    <div className="min-h-[80vh] bg-[#FAF9F5] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-
-        {/* Logo */}
-        <div className="text-center mb-7">
-          <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mx-auto mb-3">
-            <span className="text-white font-black text-base">MB</span>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to the student portal to follow your programme, progress and certificates."
+      footer={
+        <p>
+          New here?{' '}
+          <Link to="/programmes" className="font-semibold text-secondary-dark hover:underline">Apply for a programme</Link>
+          {' '}— your portal account is created once your application is approved.
+        </p>
+      }
+    >
+      <FormError>{error}</FormError>
+      <form onSubmit={submit} className="space-y-5">
+        <div>
+          <label htmlFor="email" className="label">Email address</label>
+          <input id="email" type="email" name="email" value={form.email} onChange={handle}
+            placeholder="you@example.com" required autoComplete="email" className="input" />
+        </div>
+        <div>
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className="label">Password</label>
+            <Link to="/forgot-password" className="mb-1.5 text-sm font-semibold text-secondary-dark hover:underline">Forgot password?</Link>
           </div>
-          <h2 className="text-xl font-bold text-primary">Welcome Back</h2>
-          <p className="text-gray-500 text-sm mt-1">Sign in to your Melchizedek Beams account</p>
-        </div>
-
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-2.5 text-red-700 text-sm mb-4">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={submit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-primary mb-1">Email Address</label>
-              <input
-                type="email" name="email" value={form.email} onChange={handle}
-                placeholder="your@email.com" required autoComplete="email"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-primary mb-1">Password</label>
-              <input
-                type="password" name="password" value={form.password} onChange={handle}
-                placeholder="••••••••" required autoComplete="current-password"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]"
-              />
-            </div>
-
-            <button type="submit" disabled={loading}
-              className="btn btn-primary w-full text-sm py-2.5 disabled:opacity-50 mt-1">
-              {loading ? 'Signing In...' : 'Sign In'}
+          <div className="relative">
+            <input id="password" type={showPw ? 'text' : 'password'} name="password" value={form.password} onChange={handle}
+              placeholder="••••••••" required autoComplete="current-password" className="input pr-16" />
+            <button type="button" onClick={() => setShowPw((s) => !s)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-semibold text-primary/70 hover:text-primary">
+              {showPw ? 'Hide' : 'Show'}
             </button>
-          </form>
-
-          <p className="text-center text-xs text-gray-400 mt-4">
-            Don't have an account?{' '}
-            <Link to="/programmes" className="text-[#D97706] font-semibold hover:underline">
-              Apply for a programme
-            </Link>
-          </p>
-          <p className="text-center text-xs text-gray-400 mt-2">
-            <Link to="/forgot-password" className="text-[#D97706] font-semibold hover:underline">
-              Forgot your password?
-            </Link>
-          </p>
+          </div>
         </div>
-
-        {/* Admin hint */}
-        <div className="mt-4 bg-[#E6F4F1] border border-[#C7E8E2] rounded-xl p-3 text-center">
-          <p className="text-xs text-primary font-semibold">Admin?</p>
-          <p className="text-[11px] text-gray-500 mt-0.5">
-            Use <span className="font-mono font-bold">info@melchizedekbeams.org</span> to access the admin dashboard
-          </p>
-        </div>
-      </div>
-    </div>
+        <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
+          {loading ? 'Signing in…' : 'Sign In'}
+        </button>
+      </form>
+    </AuthLayout>
   );
 };
 

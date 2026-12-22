@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import AuthLayout, { FormError } from '../../components/common/AuthLayout';
 
 const AdminLogin = () => {
-  const [form, setForm]       = useState({ email: 'info@melchizedekbeams.org', password: '' });
+  const [form, setForm]       = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState('');
-  const { login }             = useAuth();
+  const { login, logout }     = useAuth();
   const navigate              = useNavigate();
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -18,7 +19,8 @@ const AdminLogin = () => {
     try {
       const user = await login(form.email, form.password);
       if (user.role !== 'admin') {
-        setError('This login is for admins only.');
+        logout();
+        setError('This login is for administrators only.');
         return;
       }
       navigate('/admin/dashboard', { replace: true });
@@ -30,41 +32,27 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-[80vh] bg-[#FAF9F5] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-7">
-          <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mx-auto mb-3">
-            <span className="text-white font-black text-base">MB</span>
-          </div>
-          <h2 className="text-xl font-bold text-primary">Admin Login</h2>
-          <p className="text-gray-500 text-sm mt-1">Melchizedek Beams Administration</p>
+    <AuthLayout
+      title="Administration"
+      subtitle="Sign in to manage programmes, applications, content and messages."
+      image="/images/community/ministry-leaders-dialogue.webp"
+      quote={{ text: '“Let all things be done decently and in order.”', ref: '1 Corinthians 14:40' }}
+    >
+      <FormError>{error}</FormError>
+      <form onSubmit={submit} className="space-y-5">
+        <div>
+          <label htmlFor="admin-email" className="label">Admin email</label>
+          <input id="admin-email" type="email" name="email" value={form.email} onChange={handle} required autoComplete="username" className="input" />
         </div>
-
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-2.5 text-red-700 text-sm mb-4">{error}</div>
-          )}
-          <form onSubmit={submit} className="space-y-4">
-            {[
-              { label: 'Admin Email', name: 'email', type: 'email' },
-              { label: 'Password',    name: 'password', type: 'password' },
-            ].map(({ label, name, type }) => (
-              <div key={name}>
-                <label className="block text-xs font-semibold text-primary mb-1">{label}</label>
-                <input type={type} name={name} value={form[name]} onChange={handle} required
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]" />
-              </div>
-            ))}
-            <button type="submit" disabled={loading} className="btn btn-secondary w-full text-sm py-2.5 disabled:opacity-50">
-              {loading ? 'Signing In...' : 'Access Dashboard'}
-            </button>
-          </form>
-          <p className="text-center text-[11px] text-gray-400 mt-4 bg-gray-50 rounded-lg py-2 px-3">
-            Default: <span className="font-mono font-bold text-primary">info@melchizedekbeams.org</span> / <span className="font-mono font-bold text-primary">MelchizedekBeams</span>
-          </p>
+        <div>
+          <label htmlFor="admin-password" className="label">Password</label>
+          <input id="admin-password" type="password" name="password" value={form.password} onChange={handle} required autoComplete="current-password" className="input" />
         </div>
-      </div>
-    </div>
+        <button type="submit" disabled={loading} className="btn btn-secondary btn-lg w-full">
+          {loading ? 'Signing in…' : 'Access Dashboard'}
+        </button>
+      </form>
+    </AuthLayout>
   );
 };
 

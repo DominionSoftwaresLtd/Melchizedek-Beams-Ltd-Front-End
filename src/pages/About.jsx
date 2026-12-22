@@ -1,16 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import CommunityShowcase from '../components/common/CommunityShowcase';
-
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-
-const team = [
-  { id: '1', name: 'Rev. Samuel Kariuki', title: 'Senior Leader & Lead Pastor', bio: 'Rev. Samuel is the founding leader of Melchizedek Beams Ltd, with over 20 years of pastoral experience and a passion for raising up kingdom leaders.', imageUrl: '/images/team/samuel.jpg' },
-  { id: '2', name: 'Mama Esther Njeri',  title: 'Prayer Ministry Coordinator', bio: 'Mama Esther has led prayer ministries for 18 years and is known for her powerful intercessory gift.', imageUrl: '/images/team/esther.jpg' },
-  { id: '3', name: 'Pastor David Kimani', title: 'Youth Ministry Leader', bio: "Pastor David has over 10 years of experience in youth discipleship and holds a Master's in Biblical Studies.", imageUrl: '/images/team/david.jpg' },
-  { id: '4', name: 'Sister Grace Wanjiru', title: "Women's Ministry Leader", bio: "Sister Grace is a passionate teacher with a heart for women's spiritual formation and empowerment.", imageUrl: '/images/team/grace.jpg' },
-  { id: '5', name: 'Elder John Mwangi',  title: "Men's Ministry Coordinator", bio: 'Elder John is a seasoned leader with 15 years in men\'s ministry and marketplace discipleship.', imageUrl: '/images/team/john.jpg' },
-  { id: '6', name: 'Dr. Peter Ochieng',  title: 'Marketplace Ministry Director', bio: 'Dr. Peter is a business consultant and ordained minister with expertise in faith-work integration.', imageUrl: '/images/team/peter.jpg' },
-];
+import PageHero from '../components/common/PageHero';
+import Reveal from '../components/common/Reveal';
+import BrandPromise from '../components/home/BrandPromise';
+import WhatsAppIcon from '../components/common/WhatsAppIcon';
+import { MAIN_OBJECTIVE, POLICY_OF_ADMINISTRATION, GOVERNANCE_LEADERSHIP } from '../data/ministryIdentity';
+import { EMAIL, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_URL } from '../lib/contact';
+import { API } from '../lib/api';
 
 const faith = [
   { id: 1, title: 'The Holy Scriptures', content: 'We believe the Bible is the inspired, infallible Word of God — the supreme authority for all matters of faith and practice (2 Timothy 3:16-17).' },
@@ -20,6 +17,27 @@ const faith = [
   { id: 5, title: 'The Priesthood & Ephesians 4:16', content: 'We believe the Church is a royal and professional priesthood in the order of Melchizedek (1 Peter 2:9). In line with Ephesians 4:16, specialty groups help individuals find meaningful and relevant needs to fill and address, guiding laymen into responsible study of God\'s Word to walk in their gifts and spiritual anointing.' },
   { id: 6, title: 'The Second Coming',   content: 'We believe in the personal, visible return of Jesus Christ to establish His kingdom and judge the living and the dead (Acts 1:11; Revelation 19-20).' },
 ];
+
+const calling = [
+  { title: 'A royal priesthood', text: 'Because all believers are priests (1 Peter 2:9), we restore believers to serve God in the marketplace and every sphere of life.' },
+  { title: 'Grounded in the Word', text: 'We close the gap in foundational values by guiding believers into responsible study of Scripture.' },
+  { title: 'Gifts in action', text: 'We help people use their gifts in their spiritual anointing — in church, at work and in the community.' },
+];
+
+const pillarImages = {
+  marketplace: '/images/community/marketplace-conference-session.webp',
+  'church-planting': '/images/community/church-planting-leadership.webp',
+  discipleship: '/images/community/discipleship-study-tables.webp',
+};
+
+const focus = [
+  { title: 'Discipleship & Evangelism', text: 'Making disciples who make disciples, and planting supportive communities of faith.' },
+  { title: 'Word Study & Marketplace', text: 'Equipping believers to study Scripture responsibly and serve with integrity at work.' },
+  { title: 'Life Coaching & Skills', text: 'Walking with vulnerable individuals toward healthy, productive lives.' },
+  { title: 'Community Development', text: 'Social and economic projects rooted in sustainability, collaboration and equality.' },
+];
+
+const Accent = ({ children }) => <em className="font-medium italic text-secondary">{children}</em>;
 
 /* ── Contact Modal ── */
 const ContactModal = ({ onClose }) => {
@@ -59,7 +77,7 @@ const ContactModal = ({ onClose }) => {
         {/* Header */}
         <div className="bg-primary px-6 py-4 flex items-center justify-between rounded-t-2xl">
           <div>
-            <p className="text-[#D97706] text-xs font-bold uppercase tracking-wider">Get in Touch</p>
+            <p className="text-secondary text-xs font-bold uppercase tracking-wider">Get in Touch</p>
             <h4 className="text-white text-base font-bold">Send Us a Message</h4>
           </div>
           <button onClick={onClose} className="text-white/60 hover:text-white p-1">
@@ -78,8 +96,8 @@ const ContactModal = ({ onClose }) => {
                 </svg>
               </div>
               <h4 className="text-lg font-bold text-primary mb-2">Message Received!</h4>
-              <p className="text-gray-500 text-sm mb-1">Thank you for reaching out.</p>
-              <p className="text-gray-500 text-sm mb-5">We'll get back to you within 24–48 hours. A confirmation has been sent to your email.</p>
+              <p className="text-gray-600 text-[15px] mb-1">Thank you for reaching out.</p>
+              <p className="text-gray-600 text-[15px] mb-5">We'll get back to you within 24–48 hours. A confirmation has been sent to your email.</p>
               <button onClick={onClose} className="btn btn-primary text-sm px-6 py-2">Close</button>
             </div>
           ) : (
@@ -98,7 +116,7 @@ const ContactModal = ({ onClose }) => {
                   <input
                     type={type} name={name} value={form[name]} onChange={handle}
                     placeholder={placeholder} required={required}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706]"
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary"
                   />
                 </div>
               ))}
@@ -106,7 +124,7 @@ const ContactModal = ({ onClose }) => {
               <div>
                 <label className="block text-xs font-semibold text-primary mb-1">Subject</label>
                 <select name="subject" value={form.subject} onChange={handle}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40">
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40">
                   {['General Enquiry', 'Programme Information', 'Partnership', 'Prayer Request', 'Feedback', 'Complaint'].map(s => (
                     <option key={s}>{s}</option>
                   ))}
@@ -118,7 +136,7 @@ const ContactModal = ({ onClose }) => {
                 <textarea
                   name="message" value={form.message} onChange={handle} rows={4} required
                   placeholder="Tell us how we can help, share feedback, a recommendation or a prayer request..."
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706]/40 focus:border-[#D97706] resize-none"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary resize-none"
                 />
               </div>
 
@@ -135,333 +153,207 @@ const ContactModal = ({ onClose }) => {
 };
 
 const About = () => {
-  const [openAccordion, setOpenAccordion] = useState(null);
-  const [showContact, setShowContact]     = useState(false);
+  const [openFaith, setOpenFaith]     = useState(1);
+  const [showContact, setShowContact] = useState(false);
+  const { hash } = useLocation();
+
+  // /about#contact (used by the footer and CTAs) opens the contact form directly
+  useEffect(() => {
+    if (hash === '#contact') {
+      setShowContact(true);
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [hash]);
 
   return (
     <div>
-      {/* ── Hero ── */}
-      <section className="bg-primary text-white py-14">
-        <div className="container-custom text-center">
-          <span className="inline-block bg-[#D97706]/20 text-[#D97706] text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">Our Story</span>
-          <h1 className="text-white text-3xl md:text-4xl mb-3">About Melchizedek Beams Ltd</h1>
-          <p className="text-white/70 text-sm md:text-base max-w-2xl mx-auto">
-            A professional priesthood restoring believers in the marketplace (1 Peter 2:9) — driving spiritual, social, and community transformation.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title={<>Rooted in the Word. <em className="font-medium italic text-secondary-light">Raised to serve.</em></>}
+        crumb="About"
+        image="/images/community/ministry-leadership-group.webp"
+        lead="Melchizedeck Beams equips believers to live out their faith in every sphere of life."
+      >
+        <button type="button" onClick={() => setShowContact(true)} className="btn btn-primary btn-lg !rounded-lg">Get in Touch</button>
+        <a href="#leadership" className="btn btn-lg !rounded-lg border border-white/40 text-white hover:bg-white hover:text-primary-dark">Meet Our Leadership</a>
+      </PageHero>
 
-      {/* ── Vision, Mission & Main Objective ── */}
-      <section className="py-12 bg-white">
+      {/* ── Our story & calling ── */}
+      <section className="bg-cream py-20 md:py-28">
         <div className="container-custom">
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-6">
-            {[
-              {
-                icon: 'M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z',
-                label: 'Our Vision', bg: 'bg-[#D97706]/10', iconColor: 'text-[#D97706]',
-                text: 'Engagement through service, resilience and stability to realise transformation to better livelihood.',
-              },
-              {
-                icon: 'M13 10V3L4 14h7v7l9-11h-7z',
-                label: 'Our Mission', bg: 'bg-[#E6F4F1]', iconColor: 'text-primary',
-                text: 'To enhance our Core Values by working with vulnerable individuals to promote a healthy, productive society and impactful life skills.',
-              },
-            ].map(({ icon, label, bg, iconColor, text }) => (
-              <div key={label} className="card p-6 flex gap-4">
-                <div className={`w-11 h-11 ${bg} rounded-xl flex items-center justify-center shrink-0`}>
-                  <svg className={`w-5 h-5 ${iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={icon} />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold mb-2">{label}</h4>
-                  <p className="text-gray-600 text-sm leading-relaxed">{text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="max-w-4xl mx-auto">
-            <div className="card p-6 flex gap-4 border-l-4 border-[#D97706] bg-[#FAF9F5]">
-              <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div>
-                <h4 className="text-sm font-bold mb-1.5">Main Organization Objective</h4>
-                <p className="text-gray-600 text-sm leading-relaxed">
-                  To create an organization that will identify, develop, implement and monitor social, economic and community development projects.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Core Values ── */}
-      <section className="py-12 bg-[#FAF9F5] border-t border-gray-100">
-        <div className="container-custom max-w-4xl mx-auto">
-          <div className="text-center mb-8">
-            <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Our Core Values</span>
-            <h2 className="text-2xl md:text-3xl">What Guides Our Work</h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-5">
-            {[
-              {
-                title: 'Sustainability',
-                description: 'Being able to meet present and future needs in our society.',
-                icon: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
-                bg: 'bg-[#E6F4F1]',
-                color: 'text-primary',
-              },
-              {
-                title: 'Collaboration',
-                description: 'Being able to listen and support each other for the sake of a collective goal.',
-                icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
-                bg: 'bg-[#D97706]/10',
-                color: 'text-[#D97706]',
-              },
-              {
-                title: 'Equality',
-                description: 'Striving to include compassion and fairness to treat fellow human beings with respect.',
-                icon: 'M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3',
-                bg: 'bg-primary/10',
-                color: 'text-primary',
-              },
-            ].map((val) => (
-              <div key={val.title} className="card p-6 text-center">
-                <div className={`w-11 h-11 ${val.bg} rounded-xl flex items-center justify-center mx-auto mb-3`}>
-                  <svg className={`w-5 h-5 ${val.color}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={val.icon} />
-                  </svg>
-                </div>
-                <h4 className="text-sm font-bold mb-2">{val.title}</h4>
-                <p className="text-gray-600 text-xs leading-relaxed">{val.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Policy of Administration ── */}
-      <section className="py-12 bg-white border-t border-gray-100">
-        <div className="container-custom max-w-5xl mx-auto">
-          <div className="text-center mb-8">
-            <span className="inline-block bg-[#D97706]/10 text-[#D97706] text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Governance & Strategy</span>
-            <h2 className="text-2xl md:text-3xl mb-2">Policy of Administration</h2>
-            <p className="text-gray-500 text-sm max-w-2xl mx-auto">
-              Our ministry and operations are governed by three foundational administrative pillars.
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <h2 className="section-title text-balance">The meaning of <Accent>Melchizedeck Beams</Accent></h2>
+            <p className="section-lead mx-auto mt-6">
+              Discipleship is our core mandate. Our name recalls Melchizedek — king of righteousness and priest of God
+              Most High (Genesis 14:18) — a picture of the royal priesthood every believer is called to.
             </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-5">
-            {[
-              {
-                pillar: 'Marketplace',
-                subtitle: 'Restoration & Reformation',
-                points: [
-                  'Order of Melchizedek — Priesthood (1 Peter 2:9)',
-                  'Addressing foundational values, gaps, and needs',
-                  'Guiding laymen into responsible study of God\'s Word for ministry',
-                ],
-                accent: 'border-t-4 border-t-[#D97706]',
-                badge: 'bg-[#D97706]/10 text-[#D97706]',
-              },
-              {
-                pillar: 'Church-Planting',
-                subtitle: 'Ephesians 4:16 · Specialty Groups',
-                points: [
-                  'Organizing specialty groups within the Church',
-                  'Helping individuals find meaningful and relevant needs to fill and address',
-                  'Guiding people to use their gifts while walking in their spiritual anointing',
-                ],
-                accent: 'border-t-4 border-t-primary',
-                badge: 'bg-[#E6F4F1] text-primary',
-              },
-              {
-                pillar: 'Discipleship',
-                subtitle: 'Multiplication · Grounded Leaders',
-                points: [
-                  'Discipleship through multiplication of grounded leaders',
-                  'Equipping every believer as an Ambassador for Christ',
-                  'Advancing evangelism, nurture, life coaching, and community building',
-                ],
-                accent: 'border-t-4 border-t-[#D97706]',
-                badge: 'bg-[#D97706]/10 text-[#D97706]',
-              },
-            ].map((item) => (
-              <div key={item.pillar} className={`card p-6 ${item.accent}`}>
-                <span className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2 ${item.badge}`}>
-                  {item.subtitle}
-                </span>
-                <h4 className="text-base font-bold text-primary mb-3">{item.pillar}</h4>
-                <ul className="space-y-2 text-xs text-gray-600 leading-relaxed">
-                  {item.points.map((pt) => (
-                    <li key={pt} className="flex items-start gap-2">
-                      <span className="text-[#D97706] font-bold mt-0.5">•</span>
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          </Reveal>
+
+          <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+            {calling.map((c, i) => (
+              <Reveal key={c.title} delay={i * 100} className="text-center">
+                <p className="font-display text-4xl text-secondary">{String(i + 1).padStart(2, '0')}</p>
+                <h3 className="mt-4 font-display text-xl text-primary-dark">{c.title}</h3>
+                <p className="mx-auto mt-3 max-w-xs leading-relaxed text-gray-600">{c.text}</p>
+              </Reveal>
             ))}
           </div>
+
+          <Reveal className="mx-auto mt-16 max-w-3xl border-t border-gray-200 pt-12 text-center">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-secondary-dark">Our objective</p>
+            <p className="mt-4 font-display text-xl italic leading-snug text-primary md:text-2xl">&ldquo;{MAIN_OBJECTIVE}&rdquo;</p>
+          </Reveal>
         </div>
       </section>
 
-      {/* ── The Name & Reformation Calling ── */}
-      <section className="py-12 bg-[#FAF9F5]">
-        <div className="container-custom max-w-3xl mx-auto">
-          <div className="text-center mb-8">
-            <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">Our Identity & Calling</span>
-            <h2 className="text-2xl md:text-3xl">The Meaning of "Melchizedek Beams"</h2>
-          </div>
-          <div className="card p-6 space-y-5">
-            <div>
-              <h5 className="text-[#D97706] text-sm font-bold mb-1.5">A Professional Priesthood in the Marketplace (1 Peter 2:9)</h5>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                Melchizedek, whose name means "king of righteousness," was both king and priest (Genesis 14:18). We embrace a professional priesthood to restore believers in the marketplace (1 Peter 2:9). Because all believers are priests, Melchizedek Beams lays grievances for reformation that are bold and imaginative.
-              </p>
-            </div>
-            <div>
-              <h5 className="text-[#D97706] text-sm font-bold mb-1.5">Bridging the Foundational Gap & Walking in Anointing</h5>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                Recognizing a gap in foundational values, we guide laymen into responsible study of God's Word so they can be actively involved in ministry — guiding people to use their gifts while walking in their spiritual anointing.
-              </p>
-            </div>
-            <div>
-              <h5 className="text-[#D97706] text-sm font-bold mb-1.5">Beams — Holistic Ministry & Community Development</h5>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                Just as beams carry weight and provide structural support, our work spans life coaching, development of skills, church planting, discipleship, evangelism, nurture, and community building, alongside social, economic, and community development projects.
-              </p>
-            </div>
-            <p className="text-primary font-semibold italic text-sm border-l-4 border-[#D97706] pl-4">
-              "Engagement through service, resilience and stability to realise transformation to better livelihood — guiding people to use their gifts while walking in their spiritual anointing."
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* ── Vision, mission & values (shared with Home) ── */}
+      <BrandPromise />
 
-      {/* ── Ministry & Development Focus ── */}
-      <section className="py-12 bg-white">
-        <div className="container-custom max-w-4xl mx-auto">
-          <div className="text-center mb-8">
-            <span className="inline-block bg-[#D97706]/10 text-[#D97706] text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">What We Do</span>
-            <h2 className="text-2xl md:text-3xl">Focus Areas & Impact</h2>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-5">
-            {[
-              {
-                title: 'Life Coaching & Skills Development',
-                description: 'Working with vulnerable individuals through life coaching and practical skills development to promote a healthy, productive society and impactful life skills.',
-              },
-              {
-                title: 'Church Planting, Discipleship & Evangelism',
-                description: 'Advancing evangelism, nurture, church planting, and discipleship while building strong, supportive Christian communities.',
-              },
-              {
-                title: 'Responsible Word Study & Marketplace Priesthood',
-                description: 'Closing the foundational value gap by guiding laymen into responsible study of God\'s Word for ministry, restoring believers in the marketplace (1 Peter 2:9), and helping people use their gifts in their spiritual anointing.',
-              },
-              {
-                title: 'Social, Economic & Community Development',
-                description: 'Identifying, developing, implementing, and monitoring social, economic, and community development projects rooted in sustainability, collaboration, and equality.',
-              },
-            ].map((area) => (
-              <div key={area.title} className="card p-5">
-                <h5 className="text-sm font-bold text-primary mb-2">{area.title}</h5>
-                <p className="text-gray-600 text-xs leading-relaxed">{area.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Community & Ministry Photos ── */}
-      <CommunityShowcase limit={9} bgClass="bg-[#FAF9F5] border-t border-gray-100" columnsClass="sm:grid-cols-2 lg:grid-cols-3" />
-
-      {/* ── Statement of Faith ── */}
-      <section className="py-12 bg-white">
-        <div className="container-custom max-w-3xl mx-auto">
-          <div className="text-center mb-8">
-            <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">What We Believe</span>
-            <h2 className="text-2xl md:text-3xl">Statement of Faith</h2>
-          </div>
-          <div className="space-y-3">
-            {faith.map((item) => (
-              <div key={item.id}
-                className="card cursor-pointer hover:border-[#D97706]/40 transition-colors"
-                onClick={() => setOpenAccordion(openAccordion === item.id ? null : item.id)}
-              >
-                <div className="p-4 flex items-center justify-between">
-                  <h5 className="text-sm font-bold">{item.title}</h5>
-                  <svg className={`w-4 h-4 text-[#D97706] transition-transform shrink-0 ml-3 ${openAccordion === item.id ? 'rotate-180' : ''}`}
-                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-                {openAccordion === item.id && (
-                  <div className="px-4 pb-4">
-                    <p className="text-gray-600 text-sm leading-relaxed">{item.content}</p>
+      {/* ── Three pillars ── */}
+      <section className="bg-white py-20 md:py-28">
+        <div className="container-custom">
+          <Reveal className="mx-auto mb-14 max-w-2xl text-center">
+            <h2 className="section-title">Three pillars of <Accent>our work</Accent></h2>
+            <p className="mt-5 text-gray-600">Our ministry and operations rest on these foundations.</p>
+          </Reveal>
+          <div className="grid gap-7 md:grid-cols-3">
+            {POLICY_OF_ADMINISTRATION.map((p, i) => (
+              <Reveal key={p.id} delay={i * 100}>
+                <Link to={p.to} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-cream transition-all duration-500 hover:-translate-y-1 hover:shadow-lift">
+                  <div className="relative aspect-[16/10] overflow-hidden">
+                    <img src={pillarImages[p.id]} alt="" aria-hidden="true" loading="lazy" decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-primary-dark/70 to-transparent" aria-hidden="true" />
+                    <p className="absolute bottom-4 left-6 font-display text-3xl text-secondary-light">{String(i + 1).padStart(2, '0')}</p>
                   </div>
-                )}
-              </div>
+                  <div className="flex flex-1 flex-col p-7">
+                    <h3 className="font-display text-2xl text-primary-dark">{p.pillar.replace('-', ' ')}</h3>
+                    <p className="mt-1 text-sm font-medium text-secondary-dark">{p.subtitle}</p>
+                    <p className="mt-4 flex-1 leading-relaxed text-gray-600">{p.summary}</p>
+                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                      Learn more
+                      <svg className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                      </svg>
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Leadership Team ── */}
-      <section className="py-12 bg-[#FAF9F5]">
-        <div className="container-custom">
-          <div className="text-center mb-8">
-            <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">The Team</span>
-            <h2 className="text-2xl md:text-3xl">Our Leadership Team</h2>
+      {/* ── Focus areas ── */}
+      <section className="bg-cream py-20 md:py-28">
+        <div className="container-custom grid gap-12 lg:grid-cols-12">
+          <Reveal className="lg:col-span-4">
+            <h2 className="section-title">Where we <Accent>serve</Accent></h2>
+            <p className="mt-5 leading-relaxed text-gray-600">Four areas where our discipleship reaches people and communities.</p>
+          </Reveal>
+          <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-8">
+            {focus.map((f, i) => (
+              <Reveal key={f.title} delay={i * 80} className="border-t-2 border-secondary-light pt-6">
+                <h3 className="font-display text-xl text-primary-dark">{f.title}</h3>
+                <p className="mt-2 leading-relaxed text-gray-600">{f.text}</p>
+              </Reveal>
+            ))}
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
-            {team.map((m) => (
-              <div key={m.id} className="card p-5 text-center hover:-translate-y-1 transition-transform duration-300">
-                <div className="w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-br from-primary to-[#D97706] overflow-hidden relative flex items-center justify-center">
-                  <span className="text-white font-bold text-lg select-none">
-                    {m.name.split(' ').slice(-2).map((n) => n[0]).join('')}
-                  </span>
-                  <img src={m.imageUrl} alt={m.name} className="w-full h-full object-cover absolute inset-0"
-                    onError={(e) => { e.target.style.display = 'none'; }} />
+        </div>
+      </section>
+
+      {/* ── Gallery ── */}
+      <CommunityShowcase limit={5} bgClass="bg-white" bento />
+
+      {/* ── Statement of faith ── */}
+      <section className="bg-cream py-20 md:py-28">
+        <div className="container-custom max-w-3xl">
+          <Reveal className="mb-12 text-center">
+            <h2 className="section-title">What we <Accent>believe</Accent></h2>
+          </Reveal>
+          <div className="divide-y divide-gray-200 border-y border-gray-200">
+            {faith.map((item) => {
+              const open = openFaith === item.id;
+              return (
+                <div key={item.id}>
+                  <button type="button" onClick={() => setOpenFaith(open ? null : item.id)} aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-6 py-6 text-left">
+                    <span className={`font-display text-lg md:text-xl transition-colors ${open ? 'text-secondary-dark' : 'text-primary-dark'}`}>{item.title}</span>
+                    <span className={`relative h-8 w-8 shrink-0 rounded-full border transition-colors ${open ? 'border-secondary-light bg-secondary-light' : 'border-gray-300'}`} aria-hidden="true">
+                      <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-primary-dark" />
+                      <span className={`absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-primary-dark transition-transform duration-300 ${open ? 'scale-y-0' : ''}`} />
+                    </span>
+                  </button>
+                  <div className={`grid transition-[grid-template-rows] duration-300 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                    <div className="overflow-hidden">
+                      <p className="pb-6 pr-12 leading-relaxed text-gray-600">{item.content}</p>
+                    </div>
+                  </div>
                 </div>
-                <h5 className="text-sm font-bold mb-0.5">{m.name}</h5>
-                <p className="text-[#D97706] text-xs font-semibold mb-2">{m.title}</p>
-                <p className="text-gray-500 text-xs leading-relaxed">{m.bio}</p>
-              </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Leadership ── */}
+      <section id="leadership" className="scroll-mt-32 bg-white py-20 md:py-28">
+        <div className="container-custom">
+          <Reveal className="mx-auto mb-14 max-w-2xl text-center">
+            <h2 className="section-title">Our <Accent>leadership</Accent></h2>
+            <p className="mt-5 text-gray-600">Stewarding the vision, policy and projects of the ministry.</p>
+          </Reveal>
+          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-5">
+            {GOVERNANCE_LEADERSHIP.map((m, i) => (
+              <Reveal key={m.role} delay={i * 80} className={i === GOVERNANCE_LEADERSHIP.length - 1 ? 'col-span-2 mx-auto w-1/2 sm:w-auto lg:col-span-1 lg:w-auto' : ''}>
+                <article className="group h-full rounded-2xl border border-gray-100 bg-cream p-4 text-center sm:p-7 transition-all duration-500 hover:-translate-y-1 hover:border-secondary-light/50 hover:shadow-lift">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-dark font-display text-base sm:h-20 sm:w-20 sm:text-xl text-white ring-4 ring-secondary-light/40 ring-offset-4 ring-offset-cream transition-all group-hover:ring-secondary-light">
+                    {m.name.startsWith('Office') ? 'T' : m.name.split(' ').slice(0, 2).map((n) => n[0]).join('')}
+                  </span>
+                  <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary-dark sm:mt-6 sm:text-xs">{m.role}</p>
+                  <h3 className="mt-2 font-display text-base text-primary-dark sm:text-lg">{m.name}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-gray-600 sm:mt-3 sm:text-sm">{m.focus}</p>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Contact CTA ── */}
-      <section className="py-12 bg-primary">
-        <div className="container-custom max-w-2xl mx-auto text-center px-4">
-          <h2 className="text-white text-2xl md:text-3xl mb-3">Get in Touch</h2>
-          <p className="text-white/70 text-sm mb-6">
-            Have questions about our ministry or interested in partnering with us? We'd love to hear from you.
-          </p>
-          <div className="grid sm:grid-cols-3 gap-4 mb-8 text-sm">
+      {/* ── Contact ── */}
+      <section id="contact" className="relative isolate scroll-mt-32 overflow-hidden bg-primary-dark py-20 text-white md:py-28">
+        <div className="absolute -left-40 -top-40 -z-10 h-[480px] w-[480px] rounded-full bg-secondary-light/10 blur-3xl" aria-hidden="true" />
+        <div className="container-custom">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <h2 className="section-title !text-white">Let&rsquo;s <em className="font-medium italic text-secondary-light">talk</em></h2>
+            <p className="mt-5 text-white/70">Questions about the ministry, or ready to partner with us? We&rsquo;d love to hear from you.</p>
+          </Reveal>
+
+          <div className="mx-auto mt-12 grid max-w-5xl gap-4 md:grid-cols-3">
             {[
-              { label: 'Email',    value: 'info@melchizedekbeams.org' },
-              { label: 'Phone',    value: '+254798398350' },
+              { label: 'Email', value: EMAIL, href: `mailto:${EMAIL}` },
+              { label: 'Phone / WhatsApp', value: PHONE_DISPLAY, href: PHONE_TEL },
               { label: 'Location', value: 'Nairobi, Kenya' },
-            ].map(({ label, value }) => (
-              <div key={label}>
-                <p className="text-[#D97706] text-xs font-bold uppercase tracking-wider mb-1">{label}</p>
-                <p className="text-white text-xs">{value}</p>
-              </div>
-            ))}
+            ].map((c) => {
+              const inner = (
+                <>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary-light">{c.label}</p>
+                  <p className="mt-2 text-[15px] text-white">{c.value}</p>
+                </>
+              );
+              const cls = 'block rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center transition-colors';
+              return c.href
+                ? <a key={c.label} href={c.href} className={`${cls} hover:border-secondary-light/40 hover:bg-white/[0.07]`}>{inner}</a>
+                : <div key={c.label} className={cls}>{inner}</div>;
+            })}
           </div>
-          <button
-            onClick={() => setShowContact(true)}
-            className="btn btn-primary text-sm px-8 py-3 w-full sm:w-auto justify-center"
-          >
-            Send Us a Message
-          </button>
+
+          <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+            <button type="button" onClick={() => setShowContact(true)} className="btn btn-primary btn-lg !rounded-lg">Send Us a Message</button>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"
+              className="btn btn-lg !rounded-lg inline-flex items-center justify-center gap-2 bg-[#25D366] text-white hover:bg-[#1EBE5A]">
+              <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
+            </a>
+          </div>
         </div>
       </section>
 

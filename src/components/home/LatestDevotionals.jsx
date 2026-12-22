@@ -1,52 +1,40 @@
 import { Link } from 'react-router-dom';
+import Reveal from '../common/Reveal';
+import SectionHeader from '../common/SectionHeader';
 
 const articles = [
-  { id: '1', title: 'The Heart of Discipleship: Following Christ Daily', slug: 'heart-of-discipleship', category: 'Devotionals', author: 'Rev. Samuel Kariuki', publishedDate: '2026-10-10', readTime: '5 min', summary: 'Discover what it truly means to be a disciple of Jesus in everyday life, beyond Sunday services and church activities.' },
-  { id: '2', title: 'Prayer: The Foundation of Kingdom Impact', slug: 'prayer-foundation-kingdom-impact', category: 'Devotionals', author: 'Mama Esther Njeri', publishedDate: '2026-10-08', readTime: '6 min', summary: 'How prayer is not just a spiritual discipline but the very foundation of all effective ministry.' },
-  { id: '3', title: 'Walking in Holiness in a Compromising World', slug: 'walking-holiness', category: 'Discipleship Insights', author: 'Sister Grace Wanjiru', publishedDate: '2026-10-05', readTime: '7 min', summary: 'Practical guidance on maintaining biblical standards and living a set-apart life.' },
+  { id: '1', title: 'The Heart of Discipleship: Following Christ Daily', slug: 'heart-of-discipleship', category: 'Devotionals', author: 'Rev. Samuel Kariuki', publishedDate: '2026-10-10', readTime: '5 min', image: '/images/community/word-ministry-podium.webp', summary: 'Discover what it truly means to be a disciple of Jesus in everyday life, beyond Sunday services and church activities.' },
+  { id: '2', title: 'Prayer: The Foundation of Kingdom Impact', slug: 'prayer-foundation-kingdom-impact', category: 'Devotionals', author: 'Mama Esther Njeri', publishedDate: '2026-10-08', readTime: '6 min', image: '/images/community/prayer-anointing-commissioning.webp', summary: 'How prayer is not just a spiritual discipline but the very foundation of all effective ministry.' },
+  { id: '3', title: 'Walking in Holiness in a Compromising World', slug: 'walking-holiness', category: 'Discipleship Insights', author: 'Sister Grace Wanjiru', publishedDate: '2026-10-05', readTime: '7 min', image: '/images/community/pulpit-teaching-session.webp', summary: 'Practical guidance on maintaining biblical standards and living a set-apart life.' },
 ];
 
-const catColors = {
-  'Devotionals':           'bg-orange-100 text-orange-700',
-  'Discipleship Insights': 'bg-[#E6F4F1] text-primary',
-};
-
-const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
 const LatestDevotionals = () => (
-  <section className="py-12 bg-white">
+  <section className="section bg-white">
     <div className="container-custom">
-      <div className="text-center max-w-xl mx-auto mb-8">
-        <span className="inline-block bg-[#E6F4F1] text-primary text-[10px] font-bold px-3 py-1 rounded-full mb-2 uppercase tracking-wider">From the Word</span>
-        <h2 className="text-2xl md:text-3xl mb-2">Latest Devotionals & Articles</h2>
-        <p className="text-gray-500 text-sm">Fresh insights to encourage and challenge your walk with Christ.</p>
-      </div>
-
-      <div className="grid md:grid-cols-3 gap-5">
-        {articles.map((a) => (
-          <Link key={a.id} to={`/news/${a.slug}`} className="group">
-            <div className="card h-full flex flex-col p-5 group-hover:border-[#D97706]/40 transition-colors">
-              <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold mb-2.5 ${catColors[a.category] || 'bg-[#E6F4F1] text-primary'}`}>
-                {a.category}
-              </span>
-              <h5 className="text-sm font-bold mb-2 line-clamp-2 group-hover:text-[#D97706] transition-colors leading-snug">{a.title}</h5>
-              <p className="text-gray-500 text-xs leading-relaxed line-clamp-2 flex-grow mb-3">{a.summary}</p>
-              <div className="flex items-center justify-between text-[11px] text-gray-400 pt-3 border-t border-gray-100">
-                <span className="font-medium text-gray-600 truncate">{a.author}</span>
-                <span>{fmt(a.publishedDate)}</span>
+      <SectionHeader eyebrow="News & Updates" title="Latest from the ministry" />
+      <div className="grid gap-7 md:grid-cols-3">
+        {articles.map((a, i) => (
+          <Reveal key={a.id} delay={i * 90}>
+            <Link to={`/news/${a.slug}`} className="card card-hover group flex h-full flex-col !rounded-xl">
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <img src={a.image} alt="" aria-hidden="true" loading="lazy" decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <span className="absolute left-4 top-4 rounded-full bg-secondary-light px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary-dark">{a.category}</span>
               </div>
-            </div>
-          </Link>
+              <div className="flex flex-grow flex-col p-6">
+                <p className="text-sm text-gray-500">{fmt(a.publishedDate)} — {a.author}</p>
+                <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-primary transition-colors group-hover:text-secondary-dark">{a.title}</h3>
+                <p className="mt-3 flex-grow text-[15px] leading-relaxed text-gray-600 line-clamp-3">{a.summary}</p>
+                <span className="mt-5 text-sm font-semibold text-secondary-dark">Read more</span>
+              </div>
+            </Link>
+          </Reveal>
         ))}
       </div>
-
-      <div className="text-center mt-6">
-        <Link to="/news" className="inline-flex items-center gap-1.5 text-[#D97706] hover:text-[#B45309] font-semibold text-sm group">
-          View All Articles
-          <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-          </svg>
-        </Link>
+      <div className="mt-12 text-center">
+        <Link to="/news" className="btn btn-outline !rounded-lg">View All News</Link>
       </div>
     </div>
   </section>

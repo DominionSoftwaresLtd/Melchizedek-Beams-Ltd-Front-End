@@ -1,89 +1,47 @@
 import { Link } from 'react-router-dom';
+import { VISION } from '../../data/ministryIdentity';
+import Reveal from '../common/Reveal';
 
-const AboutSnippet = () => {
-  return (
-    <>
-      {/* ── Who We Are ── */}
-      <section className="py-14 bg-[#FAF9F5]">
-        <div className="container-custom">
-          <div className="grid md:grid-cols-2 gap-10 items-center">
+const AboutSnippet = () => (
+  <>
+    <section className="bg-cream pt-20 pb-14 md:pt-28 md:pb-20">
+      <div className="container-custom">
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <h2 className="section-title text-balance">Restoring believers in <span className="text-secondary">every sphere</span> of life</h2>
+          <p className="section-lead mx-auto mt-6">
+            Discipleship is our core mandate. Taking our name from Melchizedek, both king and priest, we
+            ground believers in God&rsquo;s Word and raise them to make disciples who serve at home, at work
+            and in the community.
+          </p>
+          <blockquote className="mx-auto mt-8 max-w-2xl font-display text-xl italic leading-snug text-primary md:text-2xl">
+            &ldquo;{VISION}&rdquo;
+          </blockquote>
+          <Link to="/about" className="btn btn-primary !rounded-lg mt-9">Read More About Us</Link>
+        </Reveal>
+      </div>
+    </section>
 
-            {/* Text side */}
-            <div>
-              <p className="text-[#D97706] text-[11px] font-bold uppercase tracking-widest mb-2">Who We Are</p>
-              <h2 className="text-2xl md:text-3xl mb-4 leading-snug">Welcome to Melchizedek Beams Ltd</h2>
-
-              <div className="border-l-4 border-primary pl-4 mb-4">
-                <p className="text-primary font-semibold text-sm leading-relaxed">
-                  Engagement through service, resilience and stability to realise transformation to better livelihood.
-                </p>
-              </div>
-
-              <p className="text-gray-600 text-sm leading-relaxed mb-2">
-                Guided by our Policy of Administration across <strong>Marketplace</strong> (Restoration &amp; Reformation in the Order of Melchizedek, addressing foundational value gaps and needs), <strong>Church-Planting</strong> (Ephesians 4:16 specialty groups helping individuals find meaningful needs to address), and <strong>Discipleship</strong> (multiplication of grounded leaders as Ambassadors for Christ).
-              </p>
-              <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                Working with vulnerable individuals, we combine life coaching, skills development, evangelism,
-                nurture, and community building with social, economic, and community development projects.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                <Link to="/about" className="btn btn-secondary py-2.5 px-5 text-sm w-full sm:w-auto justify-center">Learn More</Link>
-                <Link to="/programmes" className="btn btn-outline py-2.5 px-5 text-sm w-full sm:w-auto justify-center">View Programmes</Link>
-              </div>
-            </div>
-
-            {/* Image side — bible image */}
-            <div className="relative">
-              <div className="aspect-[4/3] rounded-xl overflow-hidden bg-white border border-gray-100 shadow-sm">
-                <img
-                  src="/images/bible-hero.jpg"
-                  alt="Open Bible with cross — the foundation of our ministry"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="absolute -bottom-3 -left-3 bg-white border border-gray-200 rounded-xl shadow-md px-4 py-2.5">
-                <p className="text-xl font-extrabold text-primary leading-none">500+</p>
-                <p className="text-[11px] text-gray-500 mt-0.5">Believers Equipped</p>
-              </div>
-              <div className="absolute -top-3 -right-3 bg-[#D97706] rounded-xl shadow-md px-4 py-2.5">
-                <p className="text-xl font-extrabold text-white leading-none">10+</p>
-                <p className="text-[11px] text-white/80 mt-0.5">Years of Ministry</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── The Discipleship Process ── */}
-      <section className="py-10 bg-white border-t border-gray-100">
-        <div className="container-custom">
-          <div className="text-center mb-6">
-            <p className="text-[#D97706] text-[11px] font-bold uppercase tracking-widest mb-1">Our Journey Together</p>
-            <h3 className="text-xl md:text-2xl">The Discipleship Process</h3>
-          </div>
-          <div className="max-w-4xl mx-auto rounded-2xl overflow-hidden border border-gray-200 shadow-sm">
-            <img
-              src="/images/discipleship-process.jpg"
-              alt="The Discipleship Process — from Spiritually Dead through Spiritual Infant, Child, Young Adult, Parent to Spiritual Grandparent"
-              className="w-full h-auto object-contain"
-              onError={(e) => {
-                e.target.parentElement.classList.add('p-8', 'bg-[#E6F4F1]');
-                e.target.style.display = 'none';
-                const div = document.createElement('div');
-                div.className = 'text-center py-8';
-                div.innerHTML = `<p class="text-primary font-bold text-lg mb-3">The Discipleship Process</p>
-                  <div class="flex justify-center gap-2 mt-2 flex-wrap text-xs text-primary font-semibold">
-                    ${['Spiritually Dead','Spiritual Infant','Spiritual Child','Kingdom Focused','Disciple Maker','Making Disciple Makers'].map(s=>`<span class="bg-white border border-primary/20 px-3 py-1 rounded-full">${s}</span>`).join('')}
-                  </div>`;
-                e.target.parentElement.appendChild(div);
-              }}
-            />
-          </div>
-        </div>
-      </section>
-    </>
-  );
-};
+    <section className="bg-cream pb-20 md:pb-28">
+      <div className="container-custom">
+        <Reveal className="mx-auto max-w-4xl">
+          <img
+            src="/images/discipleship-process.webp"
+            alt="The discipleship process: from spiritual infancy to making disciple makers"
+            className="h-auto w-full rounded-xl"
+            loading="lazy"
+            decoding="async"
+          />
+        </Reveal>
+        <Reveal className="mx-auto mt-12 max-w-2xl text-center" delay={100}>
+          <h2 className="section-title">The discipleship process</h2>
+          <p className="mx-auto mt-5 leading-relaxed text-gray-600">
+            From new birth to making disciple makers — every believer is walked through each stage.
+          </p>
+          <Link to="/discipleship" className="btn btn-outline !rounded-lg mt-8">Learn More</Link>
+        </Reveal>
+      </div>
+    </section>
+  </>
+);
 
 export default AboutSnippet;

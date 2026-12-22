@@ -12,7 +12,7 @@ const Button = ({
     primary:   'btn-primary',   // Ochre Gold
     secondary: 'btn-secondary', // Deep Teal
     outline:   'btn-outline',   // Teal border
-    teal:      'btn-teal',      // Soft teal tint
+    teal:      'btn-teal',      // Soft navy tint
   };
 
   const sizes = {

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { API } from '../lib/api';
 
 const AuthContext = createContext(null);
 
@@ -6,8 +7,6 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser]   = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem('mb_token'));
   const [loading, setLoading] = useState(true);
-
-  const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
   useEffect(() => {
     if (token) {

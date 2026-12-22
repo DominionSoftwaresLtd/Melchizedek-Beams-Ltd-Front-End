@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PageHero from '../components/common/PageHero';
 
 /**
  * @typedef {Object} Resource
@@ -144,38 +145,12 @@ const resources = [
 
 const categories = ['All', 'Devotional', 'Study Guide', 'Audio / Video', 'Reading Plan'];
 
-const formatIcons = {
-  PDF: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-        d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-    </svg>
-  ),
-  Video: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-        d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-    </svg>
-  ),
-  'App Plan': (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-    </svg>
-  ),
-  'External Link': (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-    </svg>
-  ),
-};
 
 const categoryColors = {
-  Devotional:     'bg-orange-100 text-orange-700',
+  Devotional:     'bg-accent text-primary',
   'Study Guide':  'bg-accent text-primary',
-  'Audio / Video':'bg-purple-100 text-purple-700',
-  'Reading Plan': 'bg-green-100 text-green-700',
+  'Audio / Video':'bg-accent text-primary',
+  'Reading Plan': 'bg-accent text-primary',
 };
 
 const ResourceCard = ({ resource }) => (
@@ -186,8 +161,7 @@ const ResourceCard = ({ resource }) => (
         <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${categoryColors[resource.category]}`}>
           {resource.category}
         </span>
-        <span className="inline-flex items-center gap-1 text-xs text-gray-500 bg-[#FAF9F5] px-2 py-1 rounded-full border border-gray-200">
-          {formatIcons[resource.format]}
+        <span className="inline-flex items-center gap-1 text-xs text-gray-500 bg-cream px-2 py-1 rounded-full border border-gray-200">
           {resource.format}
         </span>
       </div>
@@ -209,7 +183,7 @@ const ResourceCard = ({ resource }) => (
         href={resource.externalUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn btn-teal border border-[#C7E8E2] w-full text-sm mt-auto group-hover:bg-secondary group-hover:text-white group-hover:border-secondary transition-all"
+        className="btn btn-teal border border-accent-dark w-full text-sm mt-auto group-hover:bg-secondary group-hover:text-white group-hover:border-secondary transition-all"
       >
         Open Resource
         <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -236,25 +210,20 @@ const Resources = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5]">
+    <div className="min-h-screen bg-cream">
 
       {/* ── Hero ── */}
-      <section className="bg-primary text-white py-20">
-        <div className="container-custom text-center max-w-3xl mx-auto">
-          <span className="inline-block bg-secondary/20 text-secondary text-sm font-semibold px-4 py-1 rounded-full mb-4">
-            External Resources Hub
-          </span>
-          <h1 className="text-white mb-4">Curated Tools for Your Growth</h1>
-          <p className="text-white/70 text-lg leading-relaxed">
-            We don't host files — we point you to the best. Every resource below has been
-            hand-picked to complement our discipleship tracks and support your personal
-            study, devotion, and spiritual formation.
-          </p>
-        </div>
-      </section>
+            <PageHero
+        eyebrow="Resources"
+        title="Resources"
+        crumb="Resources"
+        compact
+        image="/images/community/bible-study-workshop.webp"
+        lead="Hand-picked tools for study, devotion and growth."
+      />
 
       {/* ── Filters ── */}
-      <section className="sticky top-[80px] z-30 bg-white border-b border-gray-200 shadow-sm">
+      <section className="sticky top-[108px] lg:top-[120px] z-30 bg-white border-b border-gray-200 shadow-sm">
         <div className="container-custom py-4">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
             {/* Category tabs */}
@@ -288,7 +257,7 @@ const Resources = () => {
                 placeholder="Search resources..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary bg-[#FAF9F5]"
+                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary bg-cream"
               />
             </div>
           </div>
@@ -312,12 +281,8 @@ const Resources = () => {
             </div>
           ) : (
             <div className="text-center py-24">
-              <svg className="w-12 h-12 text-gray-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-                  d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
               <p className="text-neutral font-semibold text-lg">No resources found</p>
-              <p className="text-gray-500 text-sm mt-1">Try a different category or search term.</p>
+              <p className="text-gray-600 text-[15px] mt-1">Try a different category or search term.</p>
               <button
                 onClick={() => { setActiveCategory('All'); setQuery(''); }}
                 className="btn btn-teal mt-4 text-sm"
@@ -332,19 +297,12 @@ const Resources = () => {
       {/* ── Suggest a Resource ── */}
       <section className="bg-white border-t border-gray-200 section-padding">
         <div className="container-custom text-center max-w-xl mx-auto">
-          <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-                d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
           <h3 className="mb-2">Know a Great Resource?</h3>
           <p className="text-neutral text-sm mb-6">
-            If you've found a devotional, study tool, or reading plan that has helped your
-            discipleship journey, we'd love to review it for inclusion here.
+            Send us a devotional, study tool or reading plan that has helped you.
           </p>
           <a
-            href="mailto:info@melchizedekbeams.org?subject=Resource Suggestion"
+            href="mailto:info@melchizedeckbeams.co.ke?subject=Resource Suggestion"
             className="btn btn-primary"
           >
             Suggest a Resource
