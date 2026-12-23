@@ -159,3 +159,6 @@ export const GOVERNANCE_LEADERSHIP = [
     focus: 'Financial accountability, project resourcing, and transparent stewardship.',
   },
 ];
+
+export const FOUNDING_STORY =
+  'Melchizedeck Beams was founded on the values of mercy, love and hope, with a calling to build faith-based communities. Our work has since grown to include entrepreneurship, helping believers turn their businesses into profitable ventures, and church planting that brings lasting sustainability and social impact.';

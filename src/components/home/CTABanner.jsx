@@ -10,7 +10,7 @@ const CTABanner = () => (
       </p>
       <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
         <Link to="/programmes" className="btn btn-lg !rounded-lg bg-primary-dark text-white hover:bg-primary">Join a Programme</Link>
-        <Link to="/about#contact" className="btn btn-lg !rounded-lg border-2 border-primary-dark text-primary-dark hover:bg-primary-dark hover:text-white">Get Involved</Link>
+        <Link to="/contact?subject=Partnership" className="btn btn-lg !rounded-lg border-2 border-primary-dark text-primary-dark hover:bg-primary-dark hover:text-white">Get Involved</Link>
       </div>
     </div>
   </section>

@@ -6,6 +6,7 @@ import BrandPromise from '../components/home/BrandPromise';
 import {
   MAIN_OBJECTIVE, POLICY_OF_ADMINISTRATION,
   REFORMATION_CALLING, SPECIALTY_GROUPS_VISION, FOUNDATIONAL_LOVE,
+  FOUNDING_STORY,
 } from '../data/ministryIdentity';
 import { API } from '../lib/api';
 
@@ -145,35 +146,36 @@ const About = () => {
     <div>
       <PageHero slim title="About Us" crumb="About" image="/images/community/ministry-leadership-group.webp" />
 
+      {/* ── Brief history ── */}
+      <section className="bg-white pt-12 pb-10 md:pt-16 md:pb-12">
+        <Reveal className="container-custom mx-auto max-w-3xl text-center">
+          <h2 className="section-title">Our <Accent>history</Accent></h2>
+          <p className="mt-5 text-[17px] leading-relaxed text-gray-600 md:text-lg">{FOUNDING_STORY}</p>
+        </Reveal>
+      </section>
+
       {/* ── The meaning of the name ── */}
-      <section className="bg-cream py-16 md:py-24">
-        <div className="container-custom grid gap-10 lg:grid-cols-12 lg:gap-16">
-          <Reveal className="lg:col-span-4">
-            <div className="lg:sticky lg:top-36">
-              <h2 className="section-title text-balance">The meaning of <Accent>Melchizedeck Beams</Accent></h2>
-              <p className="mt-5 font-display text-xl text-primary md:text-2xl">Discipleship is our core mandate.</p>
-            </div>
+      <section className="bg-cream pt-10 pb-16 md:pt-14 md:pb-24">
+        <div className="container-custom">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <h2 className="section-title text-balance">The meaning of <Accent>Melchizedeck Beams</Accent></h2>
+            <p className="mt-4 font-display text-xl text-primary md:text-2xl">Discipleship is our core mandate.</p>
           </Reveal>
 
-          <div className="lg:col-span-8">
-            <ol className="border-t border-primary/15">
-              {REFORMATION_CALLING.map((c, i) => (
-                <Reveal as="li" key={c.heading} delay={i * 80}
-                  className="grid gap-x-8 border-b border-primary/15 py-8 sm:grid-cols-[4rem_1fr] md:py-10">
-                  <span className="font-display text-lg text-secondary-dark tabular-nums" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h3 className="mt-1 font-display text-xl leading-snug text-primary-dark sm:mt-0 md:text-2xl">{c.heading}</h3>
-                    <p className="mt-3 leading-relaxed text-gray-600">{c.body}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </ol>
-
-            <Reveal className="mt-10 rounded-2xl bg-white p-7 shadow-[0_1px_0_rgba(11,37,86,0.06)] ring-1 ring-primary/10 md:p-9">
-              <h3 className="font-display text-lg text-secondary-dark">Our main objective</h3>
-              <p className="mt-3 font-display text-xl leading-snug text-primary-dark md:text-2xl">{MAIN_OBJECTIVE}</p>
-            </Reveal>
+          <div className="mt-10 grid gap-5 md:mt-14 md:grid-cols-3 md:gap-6">
+            {REFORMATION_CALLING.map((c, i) => (
+              <Reveal key={c.heading} delay={i * 100}
+                className="flex flex-col rounded-2xl bg-white p-7 ring-1 ring-primary/10 transition-shadow duration-500 hover:shadow-lift md:p-8">
+                <h3 className="font-display text-xl leading-snug text-primary-dark md:text-[1.35rem]">{c.heading}</h3>
+                <p className="mt-4 leading-relaxed text-gray-600">{c.body}</p>
+              </Reveal>
+            ))}
           </div>
+
+          <Reveal className="mt-5 rounded-2xl bg-primary-dark px-7 py-10 text-center md:mt-6 md:px-16 md:py-14">
+            <h3 className="font-display text-lg text-secondary-light">Our main objective</h3>
+            <p className="mx-auto mt-3 max-w-3xl font-display text-xl leading-snug text-white text-balance md:text-[1.75rem] md:leading-snug">{MAIN_OBJECTIVE}</p>
+          </Reveal>
         </div>
       </section>
 

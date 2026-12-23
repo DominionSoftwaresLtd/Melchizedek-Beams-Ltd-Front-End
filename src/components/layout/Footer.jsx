@@ -26,6 +26,7 @@ const columns = [
       { label: 'News & Events', to: '/news' },
       { label: 'Gallery',            to: '/gallery' },
       { label: 'Resources',          to: '/resources' },
+      { label: 'Contact Us',         to: '/contact' },
       ...(DONATIONS_ENABLED ? [{ label: 'Give', to: '/donate' }] : []),
     ],
   },
@@ -101,7 +102,7 @@ const Footer = () => {
                 </li>
               ))}
             </ul>
-            <Link to="/about#contact" className="mt-6 inline-block text-[15px] font-semibold text-secondary-light hover:underline underline-offset-4">Send us a message</Link>
+            <Link to="/contact" className="mt-6 inline-block text-[15px] font-semibold text-secondary-light hover:underline underline-offset-4">Send us a message</Link>
           </div>
         </div>
 
@@ -109,7 +110,6 @@ const Footer = () => {
         <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 py-6 text-sm text-white/45 sm:flex-row">
           <p>&copy; {year} Melchizedeck Beams Ltd. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <Link to="/admin/login" className="hover:text-white transition-colors">Admin</Link>
             <a href="https://dominionsoftwares.org" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
               Powered by Dominion Softwares
             </a>

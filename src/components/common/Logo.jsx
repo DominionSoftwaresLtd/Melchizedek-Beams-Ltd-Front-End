@@ -26,9 +26,9 @@ export const LogoMark = ({ tone = 'dark', className = 'w-12 h-12', alt = 'The Me
 
 /** Seal + wordmark used in the header and footer. */
 const Logo = ({ inverted = false, className = '' }) => (
-  <span className={`flex items-center gap-3 ${className}`}>
-    <LogoMark tone={inverted ? 'light' : 'dark'} small className="h-14 w-14 md:h-16 md:w-16 shrink-0" eager alt="" />
-    <span className={`font-display text-[1.3rem] md:text-[1.45rem] font-semibold leading-none tracking-tight ${inverted ? 'text-white' : 'text-primary-dark'}`}>
+  <span className={`flex items-center gap-2.5 sm:gap-3 ${className}`}>
+    <LogoMark tone={inverted ? 'light' : 'dark'} small className="h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 shrink-0" eager alt="" />
+    <span className={`font-display text-[1.15rem] sm:text-[1.3rem] md:text-[1.45rem] whitespace-nowrap font-semibold leading-none tracking-tight ${inverted ? 'text-white' : 'text-primary-dark'}`}>
       Melchizedeck Beams
     </span>
   </span>

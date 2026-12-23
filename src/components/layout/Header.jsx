@@ -22,6 +22,7 @@ const navigation = [
   { name: 'News',       path: '/news' },
   { name: 'Gallery',    path: '/gallery' },
   { name: 'Resources',  path: '/resources' },
+  { name: 'Contact Us', path: '/contact' },
 ];
 
 const Chevron = ({ open }) => (
@@ -90,7 +91,7 @@ const Header = () => {
     : 'text-white/85 hover:text-white';
 
   const linkClass = (active) =>
-    `relative px-3 py-2 text-[14.5px] font-semibold whitespace-nowrap transition-colors rounded-full
+    `relative px-2.5 py-2 text-[14px] xl:px-3 xl:text-[14.5px] font-semibold whitespace-nowrap transition-colors rounded-full
      ${active ? (solid ? 'text-primary' : 'text-white') : linkTone}
      after:absolute after:left-3 after:right-3 after:-bottom-0.5 after:h-[2px] after:rounded-full after:bg-secondary
      after:origin-left after:transition-transform after:duration-300 ${active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'}`;
@@ -205,14 +206,28 @@ const Header = () => {
                   </div>
                 )}
               </div>
-            ) : null}
+            ) : (
+              <Link
+                to="/signin"
+                aria-label="Log in"
+                title="Log in"
+                className={`btn !px-3 !py-2.5 xl:!px-5 ${isActive('/signin') ? 'bg-primary text-white' : 'btn-secondary'}`}
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14M7 4H5a2 2 0 00-2 2v12a2 2 0 002 2h2" transform="matrix(-1 0 0 1 24 0)" /></svg>
+                <span className="hidden xl:inline">Log in</span>
+              </Link>
+            )}
           </div>
 
-          {/* Mobile toggle */}
+          {/* Mobile: compact log-in + menu toggle */}
+          <div className="flex items-center gap-1.5 lg:hidden">
+          {!user && (
+            <Link to="/signin" className="btn btn-secondary whitespace-nowrap max-[379px]:hidden !px-3.5 !py-2 text-[13px] sm:!px-4">Log in</Link>
+          )}
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            className={`lg:hidden relative h-11 w-11 rounded-full transition-colors ${solid ? 'text-primary hover:bg-cream' : 'text-white hover:bg-white/10'}`}
+            className={`relative h-11 w-11 rounded-full transition-colors ${solid ? 'text-primary hover:bg-cream' : 'text-white hover:bg-white/10'}`}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
           >
@@ -220,6 +235,7 @@ const Header = () => {
             <span className={`absolute left-3 right-3 top-1/2 h-0.5 rounded bg-current transition-opacity duration-200 ${menuOpen ? 'opacity-0' : ''}`} />
             <span className={`absolute left-3 right-3 h-0.5 rounded bg-current transition-all duration-300 ${menuOpen ? 'top-1/2 -rotate-45' : 'bottom-[15px]'}`} />
           </button>
+          </div>
         </div>
       </nav>
 
@@ -281,6 +297,12 @@ const Header = () => {
                   {isActive(item.path) && <span className="h-1.5 w-1.5 rounded-full bg-secondary-light" aria-hidden="true" />}
                 </Link>
               )
+            )}
+
+            {!user && (
+              <div className="mt-6 grid gap-3 px-3">
+                <Link to="/signin" className="btn btn-secondary w-full"><svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14M7 4H5a2 2 0 00-2 2v12a2 2 0 002 2h2" transform="matrix(-1 0 0 1 24 0)" /></svg> Log in</Link>
+              </div>
             )}
 
             {user && (
