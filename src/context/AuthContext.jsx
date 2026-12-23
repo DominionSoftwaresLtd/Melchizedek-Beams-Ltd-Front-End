@@ -20,19 +20,27 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
-  const login = async (email, password) => {
-    const res = await fetch(`${API}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    if (!data.success) throw new Error(data.message || 'Login failed');
+  const authenticate = async (path, body) => {
+    let data;
+    try {
+      const res = await fetch(`${API}/auth/${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      data = await res.json();
+    } catch {
+      throw new Error('We couldn’t reach the server. Check your connection and try again.');
+    }
+    if (!data.success) throw new Error(data.message === 'Invalid credentials' ? 'Incorrect email or password.' : data.message || 'Sign in failed');
     localStorage.setItem('mb_token', data.token);
     setToken(data.token);
     setUser(data.user);
     return data.user;
   };
+
+  const login = (email, password) => authenticate('login', { email, password });
+  const loginWithGoogle = (accessToken) => authenticate('google', { accessToken });
 
   const logout = () => {
     localStorage.removeItem('mb_token');
@@ -41,7 +49,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, logout, API }}>
+    <AuthContext.Provider value={{ user, token, loading, login, loginWithGoogle, logout, API }}>
       {children}
     </AuthContext.Provider>
   );

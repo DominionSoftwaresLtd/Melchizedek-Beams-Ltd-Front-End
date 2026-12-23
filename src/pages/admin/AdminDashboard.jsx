@@ -1,5 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import OverviewTab from './OverviewTab';
+import MembersTab from './MembersTab';
+import GalleryManager from './GalleryManager';
 
 import { API, mediaUrl } from '../../lib/api';
 const ah   = (token) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
@@ -7,7 +11,7 @@ const ah   = (token) => ({ Authorization: `Bearer ${token}`, 'Content-Type': 'ap
 /* ── Time-based greeting ── */
 const greeting = (name) => {
   const h = new Date().getHours();
-  const g = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   return `${g}, ${name || 'Admin'}`;
 };
 
@@ -19,72 +23,6 @@ const SBadge = ({ s }) => {
 };
 
 /* ── File or URL upload input ── */
-const MediaInput = ({ label, urlVal, onUrl, accept = 'image/*', token, uploadType = 'articles' }) => {
-  const [mode, setMode]       = useState('url');
-  const [uploading, setUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState('');
-
-  const handleFile = async (file) => {
-    if (!file) return;
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append('image', file);
-      const res  = await fetch(`${API}/upload?type=${uploadType}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
-      const data = await res.json();
-      if (data.success) {
-        const fullUrl = mediaUrl(data.url); // backend now returns absolute URLs; older relative paths are resolved
-        setUploadedUrl(fullUrl);
-        onUrl(fullUrl); // pass the URL up like a normal URL input
-      } else {
-        alert(data.message || 'Upload failed');
-      }
-    } catch (err) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  return (
-    <div>
-      <div className="flex items-center gap-3 mb-1.5">
-        <label className="text-xs font-semibold text-primary">{label}</label>
-        <div className="flex gap-2 text-[11px]">
-          {['url','file'].map(m => (
-            <button key={m} type="button" onClick={() => setMode(m)}
-              className={`px-2 py-0.5 rounded-full font-semibold transition-colors ${mode===m?'bg-primary text-white':'text-gray-400 hover:text-primary'}`}>
-              {m === 'url' ? 'Paste URL' : 'My device'}
-            </button>
-          ))}
-        </div>
-      </div>
-      {mode === 'url' ? (
-        <input type="url" value={urlVal} onChange={(e) => onUrl(e.target.value)}
-          placeholder="https://..."
-          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
-      ) : (
-        <div>
-          <input type="file" accept={accept}
-            onChange={(e) => handleFile(e.target.files[0])}
-            disabled={uploading}
-            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs file:mr-2 file:text-xs file:font-semibold file:bg-accent file:text-primary file:border-0 file:rounded file:py-1 file:px-2 disabled:opacity-50" />
-          {uploading && <p className="text-xs text-secondary mt-1">Uploading...</p>}
-          {uploadedUrl && !uploading && (
-            <div className="flex items-center gap-2 mt-1.5">
-              <img src={uploadedUrl} alt="Preview" className="w-12 h-12 rounded object-cover border border-gray-200" />
-              <p className="text-xs text-green-600 font-semibold">✓ Uploaded</p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
 
 /* ══════════════════════════════════════════════════════════════════
    REGISTRATIONS TAB
@@ -157,87 +95,6 @@ const RegistrationsTab = ({ token }) => {
 /* ══════════════════════════════════════════════════════════════════
    STUDENTS TAB
 ══════════════════════════════════════════════════════════════════ */
-const StudentsTab = ({ token }) => {
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [expanded, setExpanded] = useState(null);
-
-  useEffect(() => {
-    fetch(`${API}/students`, { headers: ah(token) })
-      .then(r => r.json()).then(d => { if (d.success) setStudents(d.data); }).finally(() => setLoading(false));
-  }, []);
-
-  const markModule = async (sid, programmeId, moduleLabel) => {
-    const res  = await fetch(`${API}/students/${sid}/progress`, { method:'PATCH', headers: ah(token), body: JSON.stringify({ programmeId, moduleLabel }) });
-    const data = await res.json();
-    if (data.success) setStudents(p => p.map(s => s._id===sid ? { ...s, progress: data.data } : s));
-  };
-
-  const issueCert = async (sid, programmeId) => {
-    const res  = await fetch(`${API}/students/${sid}/certificate`, { method:'POST', headers: ah(token), body: JSON.stringify({ programmeId }) });
-    const data = await res.json();
-    if (data.success) {
-      alert(`Certificate issued for ${data.certificate.studentName}`);
-      setStudents(p => p.map(s => s._id===sid ? { ...s, progress: s.progress.map(pr => pr.programmeId?._id?.toString()===programmeId ? {...pr,certificateIssued:true} : pr) } : s));
-    } else alert(data.message);
-  };
-
-  if (loading) return <Spinner />;
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-primary text-sm">Enrolled Students</h3>
-        <span className="text-xs text-gray-400">{students.length} students</span>
-      </div>
-      {!students.length ? <Empty msg="No students yet. Approve an enrollment to create a student account." /> : (
-        <div className="space-y-3">
-          {students.map(s => (
-            <div key={s._id} className="card overflow-hidden">
-              <button onClick={() => setExpanded(expanded===s._id?null:s._id)}
-                className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50">
-                <div>
-                  <p className="font-bold text-sm text-primary">{s.name}</p>
-                  <p className="text-xs text-gray-400">{s.email} · {s.progress?.length||0} programme(s)</p>
-                </div>
-                <svg className={`w-4 h-4 text-gray-400 transition-transform ${expanded===s._id?'rotate-180':''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {expanded===s._id && s.progress?.map((prog,i) => {
-                const pid   = prog.programmeId?._id||prog.programmeId;
-                const mods  = prog.programmeId?.syllabus||[];
-                return (
-                  <div key={i} className="px-4 pb-4 border-t border-gray-100">
-                    <div className="flex items-center justify-between mt-3 mb-2">
-                      <p className="text-xs font-bold text-secondary">{prog.programmeId?.title||prog.programmeName}</p>
-                      <span className="text-xs text-gray-400">{prog.percentComplete||0}%</span>
-                    </div>
-                    <div className="w-full bg-gray-100 rounded-full h-1.5 mb-3">
-                      <div className="bg-secondary h-1.5 rounded-full" style={{width:`${prog.percentComplete||0}%`}} />
-                    </div>
-                    {mods.map(mod => {
-                      const done = prog.completedModules?.includes(mod);
-                      return (
-                        <div key={mod} className="flex items-center justify-between text-xs py-0.5">
-                          <span className={done?'text-green-600 font-medium':'text-gray-500'}>{done?'✓ ':'○ '}{mod}</span>
-                          {!done && <button onClick={()=>markModule(s._id,pid,mod)} className="text-[10px] text-secondary hover:underline font-semibold">Mark Complete</button>}
-                        </div>
-                      );
-                    })}
-                    {prog.percentComplete>=100 && !prog.certificateIssued && (
-                      <button onClick={()=>issueCert(s._id,pid)} className="btn bg-green-600 text-white text-xs py-1.5 px-4 hover:bg-green-700 mt-2">Issue Certificate</button>
-                    )}
-                    {prog.certificateIssued && <p className="text-xs text-green-600 font-semibold mt-2">✓ Certificate Issued</p>}
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
 
 /* ══════════════════════════════════════════════════════════════════
    NEWS / EVENTS / DEVOTIONALS TAB
@@ -490,71 +347,6 @@ const NewsTab = ({ token }) => {
 /* ══════════════════════════════════════════════════════════════════
    GALLERY TAB
 ══════════════════════════════════════════════════════════════════ */
-const GalleryTab = ({ token }) => {
-  const [items, setItems]   = useState([]);
-  const [form, setForm]     = useState({ title:'', imageUrl:'', category:'General' });
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => { fetch(`${API}/gallery`).then(r=>r.json()).then(d=>{ if(d.success) setItems(d.data); }); },[]);
-
-  const save = async (e) => {
-    e.preventDefault(); setSaving(true);
-    const url = form.imageUrl; // already resolved by MediaInput (either pasted URL or uploaded file URL)
-    const res  = await fetch(`${API}/gallery`, { method:'POST', headers: ah(token), body: JSON.stringify({...form,imageUrl:url}) });
-    const data = await res.json();
-    if (data.success) { setItems(p=>[data.data,...p]); setForm({title:'',imageUrl:'',category:'General'}); }
-    setSaving(false);
-  };
-
-  const del = async (id) => {
-    if (!confirm('Delete this image?')) return;
-    await fetch(`${API}/gallery/${id}`, { method:'DELETE', headers: ah(token) });
-    setItems(p=>p.filter(i=>i._id!==id));
-  };
-
-  return (
-    <div>
-      <h3 className="font-bold text-primary text-sm mb-4">Gallery Management</h3>
-      <div className="card p-5 mb-5">
-        <h4 className="text-xs font-bold text-primary mb-3">Add Gallery Image</h4>
-        <form onSubmit={save} className="space-y-3">
-          <div className="grid sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-primary mb-1">Image Title</label>
-              <input required value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))} placeholder="e.g. Leadership Summit 2026"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-primary mb-1">Category</label>
-              <select value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs">
-                {['General','Programmes','Events','Team','Fellowship Meetings','Conferences','Community Outreach','Graduation Days'].map(c=><option key={c}>{c}</option>)}
-              </select>
-            </div>
-          </div>
-          <MediaInput label="Image" urlVal={form.imageUrl} onUrl={v=>setForm(f=>({...f,imageUrl:v}))}
-            token={token} uploadType="gallery" />
-          <button type="submit" disabled={saving} className="btn btn-primary text-xs py-2 px-5 disabled:opacity-50">
-            {saving?'Adding...':'Add Image'}
-          </button>
-        </form>
-      </div>
-      {!items.length ? <Empty msg="No gallery items yet." /> : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {items.map(img => (
-            <div key={img._id} className="relative group rounded-xl overflow-hidden bg-gray-100 aspect-square">
-              <img src={mediaUrl(img.imageUrl)} alt={img.title} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2">
-                <p className="text-white text-[11px] font-semibold text-center line-clamp-2">{img.title}</p>
-                <button onClick={()=>del(img._id)} className="bg-red-500 text-white text-[10px] px-3 py-1 rounded-full hover:bg-red-600">Delete</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
 
 /* ══════════════════════════════════════════════════════════════════
    RESOURCES TAB
@@ -833,6 +625,12 @@ const MessagesTab = ({ token }) => {
     if (data.success) setMessages(p=>p.map(m=>m._id===id ? {...m,status:'Read'} : m));
   };
 
+  const setStatus = async (id, status) => {
+    const res  = await fetch(`${API}/contact/${id}/status`, { method:'PATCH', headers: { ...ah(token), 'Content-Type':'application/json' }, body: JSON.stringify({ status }) });
+    const data = await res.json();
+    if (data.success) setMessages(p=>p.map(m=>m._id===id ? {...m,status} : m));
+  };
+
   const del = async (id) => {
     if (!confirm('Delete this message?')) return;
     await fetch(`${API}/contact/${id}`, { method:'DELETE', headers: ah(token) });
@@ -869,11 +667,14 @@ const MessagesTab = ({ token }) => {
               {expanded===m._id && (
                 <div className="px-4 pb-4 border-t border-gray-100">
                   <p className="text-sm text-gray-700 leading-relaxed mt-3 whitespace-pre-wrap">{m.message}</p>
-                  <div className="flex gap-2 mt-3">
+                  <div className="flex flex-wrap gap-2 mt-3">
                     {m.status==='New' && (
                       <button onClick={()=>markRead(m._id)} className="btn bg-blue-600 text-white text-xs py-1.5 px-3 hover:bg-blue-700">Mark as Read</button>
                     )}
-                    <a href={`mailto:${m.email}?subject=Re: ${m.subject}`} className="btn bg-accent text-primary text-xs py-1.5 px-3 hover:bg-accent-dark">Reply by Email</a>
+                    <a href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject}`)}`} className="btn bg-accent text-primary text-xs py-1.5 px-3 hover:bg-accent-dark">Reply by Email</a>
+                    {m.status!=='Responded' && (
+                      <button onClick={()=>setStatus(m._id,'Responded')} className="btn bg-green-50 text-green-700 text-xs py-1.5 px-3 hover:bg-green-100">Mark Responded</button>
+                    )}
                     <button onClick={()=>del(m._id)} className="btn bg-red-50 text-red-600 text-xs py-1.5 px-3 hover:bg-red-100">Delete</button>
                   </div>
                 </div>
@@ -898,90 +699,174 @@ const Empty = ({ msg }) => (
    MAIN DASHBOARD
 ══════════════════════════════════════════════════════════════════ */
 const TABS = [
+  { id:'Overview',      label:'Overview',      icon:'M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z' },
   { id:'Registrations', label:'Registrations', icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' },
-  { id:'Students',      label:'Students',      icon:'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+  { id:'Members',       label:'Members',       icon:'M17 20h5v-2a3 3 0 00-5.36-1.86M17 20H7m10 0v-2c0-.66-.13-1.28-.36-1.86M7 20H2v-2a3 3 0 015.36-1.86M7 20v-2c0-.66.13-1.28.36-1.86m0 0a5 5 0 019.28 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
   { id:'News',          label:'News & Events', icon:'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z' },
   { id:'Gallery',       label:'Gallery',       icon:'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z' },
   { id:'Resources',     label:'Resources',     icon:'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253' },
   { id:'Messages',      label:'Messages',      icon:'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' },
 ];
 
+const GROUPS = [
+  { title: 'Dashboard', ids: ['Overview'] },
+  { title: 'People',  ids: ['Registrations', 'Members', 'Messages'] },
+  { title: 'Content', ids: ['News', 'Gallery', 'Resources'] },
+];
+
+const BLURBS = {
+  Overview:      'Here’s what’s happening across the ministry today.',
+  Registrations: 'Review and approve programme applications.',
+  Members:       'Everyone with an account: who joined and when they last signed in.',
+  Messages:      'Messages sent through the contact form.',
+  News:          'Publish news, events and announcements.',
+  Gallery:       'Upload, arrange and remove photos shown on the website.',
+  Resources:     'Share PDFs, videos, albums and links.',
+};
+
+const NavIcon = ({ d, className = 'h-[18px] w-[18px]' }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+  </svg>
+);
+
 const AdminDashboard = () => {
-  const { user, token, logout } = useAuth();
-  const [tab, setTab] = useState('Registrations');
+  const { user, token } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'Overview';
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const menuRef = useRef(null);
+
+  const current = TABS.find((t) => t.id === tab);
+  const select = (id) => {
+    setParams(id === 'Overview' ? {} : { tab: id }, { replace: true });
+    setMenuOpen(false);
+    window.scrollTo({ top: 0 });
+  };
+
+  // Unread-message badge; refreshed whenever the section changes
+  useEffect(() => {
+    fetch(`${API}/contact`, { headers: ah(token) })
+      .then((r) => r.json())
+      .then((d) => { if (d.success) setUnread(d.data.filter((m) => m.status === 'New').length); })
+      .catch(() => {});
+  }, [tab, token]);
+
+  useEffect(() => {
+    const onDown = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, []);
+
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  const NavItem = ({ t }) => {
+    const active = t.id === tab;
+    return (
+      <button type="button" onClick={() => select(t.id)} aria-current={active ? 'page' : undefined}
+        className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+          active ? 'bg-primary text-white shadow-soft' : 'text-primary/75 hover:bg-cream hover:text-primary'
+        }`}>
+        <span className={active ? 'text-secondary-light' : 'text-primary/50 group-hover:text-primary'}><NavIcon d={t.icon} /></span>
+        <span className="flex-1 text-left">{t.label}</span>
+        {t.id === 'Messages' && unread > 0 && (
+          <span className={`min-w-[1.4rem] rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold ${active ? 'bg-secondary-light text-primary-dark' : 'bg-blue-600 text-white'}`}>{unread}</span>
+        )}
+      </button>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-[calc(100vh-4rem)] bg-cream lg:flex">
 
-      {/* ── Top bar ── */}
-      <div className="bg-primary text-white">
-        <div className="container-custom px-4 py-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-white text-base md:text-lg font-bold leading-tight">{greeting(user?.name?.split(' ')[0])}</h2>
-            <p className="text-white/55 text-xs mt-0.5 hidden sm:block">
-              Melchizedeck Beams Ltd Admin Panel · {user?.email}
-            </p>
+      {/* ── Sidebar (desktop) ── */}
+      <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r border-gray-200 bg-white lg:flex">
+        <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-6" aria-label="Admin sections">
+          {GROUPS.map((g) => (
+            <div key={g.title}>
+              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-gray-400">{g.title}</p>
+              <div className="space-y-1">
+                {g.ids.map((id) => <NavItem key={id} t={TABS.find((t) => t.id === id)} />)}
+              </div>
+            </div>
+          ))}
+        </nav>
+        <div className="border-t border-gray-100 px-5 py-4 text-xs text-gray-400">
+          Melchizedeck Beams Ltd · Admin
+        </div>
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        {/* ── Section menu (mobile/tablet) ── */}
+        <div className="sticky top-16 z-30 border-b border-gray-200 bg-white lg:hidden" ref={menuRef}>
+          <div className="flex items-center gap-3 px-4 py-2.5">
+            <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-controls="admin-menu"
+              aria-label={menuOpen ? 'Close admin menu' : 'Open admin menu'}
+              className="relative h-10 w-10 shrink-0 rounded-xl border border-gray-200 text-primary hover:bg-cream">
+              <span className={`absolute left-2.5 right-2.5 h-0.5 rounded bg-current transition-all duration-300 ${menuOpen ? 'top-1/2 rotate-45' : 'top-[13px]'}`} />
+              <span className={`absolute left-2.5 right-2.5 top-1/2 h-0.5 -translate-y-1/2 rounded bg-current transition-opacity ${menuOpen ? 'opacity-0' : ''}`} />
+              <span className={`absolute left-2.5 right-2.5 h-0.5 rounded bg-current transition-all duration-300 ${menuOpen ? 'top-1/2 -rotate-45' : 'bottom-[13px]'}`} />
+              {unread > 0 && !menuOpen && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-blue-600 ring-2 ring-white" aria-hidden="true" />}
+            </button>
+            <span className="flex min-w-0 items-center gap-2 text-primary">
+              <span className="text-secondary-dark"><NavIcon d={current.icon} className="h-4 w-4" /></span>
+              <span className="truncate text-[15px] font-semibold">{current.label}</span>
+            </span>
           </div>
-          <button
-            onClick={logout}
-            className="btn text-xs py-2 px-4 border-2 border-white/30 text-white hover:bg-secondary hover:border-secondary transition-all whitespace-nowrap"
+          {/* Compact dropdown, anchored under the menu button */}
+          <div
+            id="admin-menu"
+            className={`absolute left-4 top-full z-40 mt-2 w-60 origin-top-left rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-primary/10 transition duration-200 ease-out ${
+              menuOpen ? 'visible scale-100 opacity-100' : 'invisible scale-95 opacity-0'
+            }`}
           >
-            Sign Out
-          </button>
-        </div>
-      </div>
-
-      {/* ── Welcome Hero ── */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="container-custom px-4 py-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p className="text-secondary text-[10px] font-bold uppercase tracking-widest mb-0.5">Admin Dashboard</p>
-              <p className="text-primary text-sm font-semibold">
-                Manage enrollments, students, content and communications — all in one place.
-              </p>
-            </div>
-            {/* Quick stats pills */}
-            <div className="flex flex-wrap gap-2 text-[11px]">
-              {[
-                { label:'Programmes', val:'6', bg:'bg-accent text-primary' },
-                { label:'Admin',      val:'1', bg:'bg-secondary/10 text-secondary-dark' },
-              ].map(({label,val,bg})=>(
-                <span key={label} className={`${bg} px-3 py-1 rounded-full font-bold`}>{val} {label}</span>
+            <span className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 rounded-sm bg-white ring-1 ring-primary/10 [clip-path:polygon(0_0,100%_0,0_100%)]" aria-hidden="true" />
+            <nav aria-label="Admin sections">
+              {GROUPS.map((g, gi) => (
+                <div key={g.title} className={gi ? 'mt-1 border-t border-gray-100 pt-1' : ''}>
+                  {g.ids.map((id) => {
+                    const t = TABS.find((x) => x.id === id);
+                    const active = t.id === tab;
+                    return (
+                      <button key={id} type="button" onClick={() => select(id)} tabIndex={menuOpen ? 0 : -1} aria-current={active ? 'page' : undefined}
+                        className={`relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] font-semibold transition-colors ${
+                          active ? 'bg-primary text-white' : 'text-primary/80 hover:bg-cream hover:text-primary'
+                        }`}>
+                        {active && <span className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r bg-secondary-light" aria-hidden="true" />}
+                        <span className={active ? 'text-secondary-light' : 'text-primary/45'}><NavIcon d={t.icon} className="h-4 w-4" /></span>
+                        <span className="flex-1 text-left">{t.label}</span>
+                        {t.id === 'Messages' && unread > 0 && (
+                          <span className={`min-w-[1.25rem] rounded-full px-1.5 text-center text-[11px] font-bold leading-5 ${active ? 'bg-secondary-light text-primary-dark' : 'bg-blue-600 text-white'}`}>{unread}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               ))}
-            </div>
+            </nav>
           </div>
         </div>
-      </div>
 
-      {/* ── Tab bar ── */}
-      <div className="bg-white border-b border-gray-200 sticky top-16 z-40 overflow-x-auto">
-        <div className="container-custom px-4">
-          <div className="flex gap-0.5 py-2 min-w-max">
-            {TABS.map(t => (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
-                  tab===t.id ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-100 hover:text-primary'
-                }`}>
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={t.icon} />
-                </svg>
-                <span className="hidden sm:inline">{t.label}</span>
-                <span className="sm:hidden">{t.id}</span>
-              </button>
-            ))}
+        {/* ── Page heading ── */}
+        <div className="px-4 pb-2 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+          <p className="text-xs font-medium text-gray-500">{today}</p>
+          <h1 className="mt-1 text-2xl font-semibold md:text-[1.75rem]">{greeting(user?.name?.split(' ')[0])}</h1>
+          <p className="mt-1 text-sm text-gray-500">{BLURBS[tab]}</p>
+        </div>
+
+        {/* ── Content ── */}
+        <div className="px-4 py-6 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-6xl">
+            {tab==='Overview'      && <OverviewTab token={token} onNavigate={select} />}
+            {tab==='Registrations' && <RegistrationsTab token={token} />}
+            {tab==='Members'       && <MembersTab token={token} />}
+            {tab==='News'          && <NewsTab token={token} />}
+            {tab==='Gallery'       && <GalleryManager token={token} />}
+            {tab==='Resources'     && <ResourcesTab token={token} />}
+            {tab==='Messages'      && <MessagesTab token={token} />}
           </div>
         </div>
-      </div>
-
-      {/* ── Content ── */}
-      <div className="container-custom px-4 py-6">
-        {tab==='Registrations' && <RegistrationsTab token={token} />}
-        {tab==='Students'      && <StudentsTab token={token} />}
-        {tab==='News'          && <NewsTab token={token} />}
-        {tab==='Gallery'       && <GalleryTab token={token} />}
-        {tab==='Resources'     && <ResourcesTab token={token} />}
-        {tab==='Messages'      && <MessagesTab token={token} />}
       </div>
     </div>
   );

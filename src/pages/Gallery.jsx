@@ -1,45 +1,12 @@
 import { useState, useEffect } from 'react';
 
-import { API, mediaUrl } from '../lib/api';
+import { API, mediaUrl, BUNDLED_GALLERY_IMAGES } from '../lib/api';
 import PageHero from '../components/common/PageHero';
 
-const COMMUNITY_FILES = new Set([
-  'bible-study-workshop.jpg',
-  'church-planting-leadership.jpg',
-  'community-outreach-certificate.jpg',
-  'discipleship-graduation-certificate.jpg',
-  'discipleship-study-tables.jpg',
-  'fellowship-church-community.jpg',
-  'leadership-conference-delegates.jpg',
-  'leadership-training-delegates.jpg',
-  'marketplace-conference-session.jpg',
-  'ministry-leaders-dialogue.jpg',
-  'ministry-leadership-group.jpg',
-  'outreach-mentorship-field.jpg',
-  'pastoral-mentorship-counsel.jpg',
-  'prayer-anointing-commissioning.jpg',
-  'pulpit-teaching-session.jpg',
-  'word-ministry-podium.jpg',
-  'word-study-fellowship-teaching.jpg',
-  'youth-nurture-outreach.jpg',
-]);
+// Shown only if the API can't be reached
+const FALLBACK_GALLERY = BUNDLED_GALLERY_IMAGES.map((imageUrl, idx) => ({ _id: `fallback-${idx}`, imageUrl, title: '' }));
 
-const FALLBACK_GALLERY = Array.from(COMMUNITY_FILES).map((file, idx) => ({
-  _id: `fallback-${idx}`,
-  title: file.replace(/\.jpg$/i, '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-  imageUrl: `/images/community/${file.replace(/\.jpg$/i, '.webp')}`,
-  caption: 'Moments of fellowship, discipleship, and community transformation.',
-}));
-
-const resolveImageUrl = (url = '') => {
-  if (url.startsWith('/uploads/gallery/')) {
-    const file = url.replace('/uploads/gallery/', '');
-    if (COMMUNITY_FILES.has(file)) {
-      return `/images/community/${file.replace(/\.jpg$/i, '.webp')}`;
-    }
-  }
-  return mediaUrl(url);
-};
+const label = (img) => img.title || 'Melchizedeck Beams gallery photo';
 
 const Gallery = () => {
   const [images, setImages] = useState([]);
@@ -50,13 +17,8 @@ const Gallery = () => {
     fetch(`${API}/gallery`)
       .then((r) => r.json())
       .then((d) => {
-        if (d.success && Array.isArray(d.data) && d.data.length > 0) {
-          setImages(
-            d.data.map((item) => ({
-              ...item,
-              imageUrl: resolveImageUrl(item.imageUrl),
-            }))
-          );
+        if (d.success && Array.isArray(d.data)) {
+          setImages(d.data.map((item) => ({ ...item, imageUrl: mediaUrl(item.imageUrl) })));
         } else {
           setImages(FALLBACK_GALLERY);
         }
@@ -93,16 +55,18 @@ const Gallery = () => {
                 >
                   <img
                     src={img.imageUrl}
-                    alt={img.title}
+                    alt={label(img)}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={(e) => {
                       e.currentTarget.closest('button').style.display = 'none';
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2.5 sm:p-3">
-                    <p className="text-white text-xs sm:text-xs font-semibold line-clamp-2">{img.title}</p>
-                  </div>
+                  {img.title && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2.5 sm:p-3">
+                      <p className="text-white text-xs sm:text-xs font-semibold line-clamp-2">{img.title}</p>
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
@@ -127,8 +91,8 @@ const Gallery = () => {
             </svg>
           </button>
           <div onClick={(e) => e.stopPropagation()} className="max-w-3xl w-full">
-            <img loading="lazy" decoding="async" src={lightbox.imageUrl} alt={lightbox.title} className="w-full rounded-xl max-h-[80vh] object-contain" />
-            <p className="text-white text-sm text-center mt-3 font-semibold">{lightbox.title}</p>
+            <img loading="lazy" decoding="async" src={lightbox.imageUrl} alt={label(lightbox)} className="w-full rounded-xl max-h-[80vh] object-contain" />
+            {lightbox.title && <p className="text-white text-sm text-center mt-3 font-semibold">{lightbox.title}</p>}
             {lightbox.caption && <p className="text-white/60 text-xs text-center mt-1">{lightbox.caption}</p>}
           </div>
         </div>
