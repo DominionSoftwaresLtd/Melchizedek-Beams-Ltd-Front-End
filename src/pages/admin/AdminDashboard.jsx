@@ -559,69 +559,253 @@ const GalleryTab = ({ token }) => {
 /* ══════════════════════════════════════════════════════════════════
    RESOURCES TAB
 ══════════════════════════════════════════════════════════════════ */
-const ResourcesTab = ({ token }) => {
-  const [items, setItems]   = useState([]);
-  const blank = { title:'', category:'Devotional', description:'', externalUrl:'', provider:'', format:'External Link' };
-  const [form, setForm]     = useState(blank);
-  const [saving, setSaving] = useState(false);
+/* Upload one file; returns { url, size } or throws with a readable message. */
+const uploadFile = async (file, type, token) => {
+  const fd = new FormData();
+  fd.append('image', file);
+  const res  = await fetch(`${API}/upload?type=${type}`, { method:'POST', headers:{ Authorization:`Bearer ${token}` }, body: fd });
+  const data = await res.json().catch(() => ({}));
+  if (!data.success) throw new Error(`${file.name}: ${data.message || 'upload failed'}`);
+  return { url: mediaUrl(data.url), size: data.size };
+};
 
-  useEffect(() => { fetch(`${API}/resources`).then(r=>r.json()).then(d=>{ if(d.success) setItems(d.data); }); },[]);
+const ResourcesTab = ({ token }) => {
+  const KINDS = [
+    { id:'PDF',   label:'Document (PDF)' },
+    { id:'Video', label:'Video' },
+    { id:'Photo', label:'Photos' },
+    { id:'Link',  label:'Link' },
+  ];
+  const blank = { kind:'PDF', title:'', description:'', url:'', thumbnail:'', images:[], fileSize:null, published:true };
+  const [items, setItems]       = useState([]);
+  const [loading, setLoading]   = useState(true);
+  const [form, setForm]         = useState(blank);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving]     = useState(false);
+  const [uploading, setUploading] = useState(0);
+  const [busy, setBusy]         = useState({});
+
+  useEffect(() => {
+    fetch(`${API}/resources?all=true`, { headers: ah(token) })
+      .then(r=>r.json()).then(d=>{ if(d.success) setItems(d.data); }).finally(()=>setLoading(false));
+  }, [token]);
+
+  const closeForm = () => { setShowForm(false); setEditingId(null); setForm(blank); };
+  const startEdit = (r) => {
+    setForm({ kind:r.kind, title:r.title, description:r.description||'', url:r.url, thumbnail:r.thumbnail||'',
+      images: r.images?.length ? r.images : (r.kind==='Photo' ? [r.url] : []), fileSize:r.fileSize ?? null, published:r.published });
+    setEditingId(r._id); setShowForm(true); window.scrollTo({ top:0, behavior:'smooth' });
+  };
+
+  const withUpload = async (files, fn) => {
+    const list = Array.from(files || []);
+    setUploading(n => n + list.length);
+    await Promise.all(list.map(async (file) => {
+      try { await fn(file); } catch (err) { alert(err.message); } finally { setUploading(n => n - 1); }
+    }));
+  };
+  const addPdf   = (files) => withUpload([files[0]].filter(Boolean), async (f) => {
+    const { url, size } = await uploadFile(f, 'resources', token);
+    setForm(x => ({ ...x, url, fileSize:size, title: x.title || f.name.replace(/\.pdf$/i,'').replace(/[-_]+/g,' ') }));
+  });
+  const addCover = (files) => withUpload([files[0]].filter(Boolean), async (f) => {
+    const { url } = await uploadFile(f, 'resources', token);
+    setForm(x => ({ ...x, thumbnail:url }));
+  });
+  const addPhotos = (files) => withUpload(Array.from(files).slice(0, 40 - form.images.length), async (f) => {
+    const { url } = await uploadFile(f, 'resources', token);
+    setForm(x => ({ ...x, images:[...x.images, url] }));
+  });
+
+  const ytId = (u='') => (String(u).match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i)||[])[1];
 
   const save = async (e) => {
-    e.preventDefault(); setSaving(true);
-    const res  = await fetch(`${API}/resources`, { method:'POST', headers: ah(token), body: JSON.stringify(form) });
+    e.preventDefault();
+    const payload = { kind:form.kind, title:form.title.trim(), description:form.description.trim(), published:form.published,
+      url: form.kind==='Photo' ? form.images[0] : form.url.trim(),
+      images: form.kind==='Photo' ? form.images : [],
+      thumbnail: form.kind==='PDF' || form.kind==='Link' ? form.thumbnail : '',
+      fileSize: form.kind==='PDF' ? form.fileSize : null };
+    if (!payload.url) return alert(form.kind==='PDF' ? 'Please upload the PDF.' : form.kind==='Photo' ? 'Please add at least one photo.' : 'Please paste the link.');
+    setSaving(true);
+    const res  = await fetch(editingId ? `${API}/resources/${editingId}` : `${API}/resources`,
+      { method: editingId ? 'PUT' : 'POST', headers: ah(token), body: JSON.stringify(payload) });
     const data = await res.json();
-    if (data.success) { setItems(p=>[data.data,...p]); setForm(blank); }
-    else alert(data.message);
+    if (data.success) {
+      setItems(p => editingId ? p.map(x => x._id===editingId ? data.data : x) : [data.data, ...p]);
+      closeForm();
+    } else alert(data.message);
     setSaving(false);
   };
 
+  const togglePublished = async (r) => {
+    setBusy(b => ({ ...b, [r._id]:true }));
+    const res  = await fetch(`${API}/resources/${r._id}`, { method:'PUT', headers: ah(token), body: JSON.stringify({ published: !r.published }) });
+    const data = await res.json();
+    if (data.success) setItems(p => p.map(x => x._id===r._id ? data.data : x)); else alert(data.message);
+    setBusy(b => ({ ...b, [r._id]:false }));
+  };
+  const remove = async (r) => {
+    if (!window.confirm(`Delete "${r.title}"? This cannot be undone.`)) return;
+    setBusy(b => ({ ...b, [r._id]:true }));
+    const res  = await fetch(`${API}/resources/${r._id}`, { method:'DELETE', headers: ah(token) });
+    const data = await res.json();
+    if (data.success) { setItems(p => p.filter(x => x._id!==r._id)); if (editingId===r._id) closeForm(); }
+    else { alert(data.message); setBusy(b => ({ ...b, [r._id]:false })); }
+  };
+
+  const field = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40';
+  const label = 'block text-xs font-semibold text-primary mb-1';
+  const drop  = 'flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 px-4 py-5 text-sm font-semibold text-gray-500 transition-colors hover:border-secondary hover:text-secondary-dark';
+  const thumbOf = (r) => r.thumbnail || (r.kind==='Photo' ? (r.images?.[0]||r.url) : r.kind==='Video' && ytId(r.url) ? `https://i.ytimg.com/vi/${ytId(r.url)}/default.jpg` : '');
+
+  if (loading) return <Spinner />;
   return (
     <div>
-      <h3 className="font-bold text-primary text-sm mb-4">Resource Management</h3>
-      <div className="card p-5 mb-5">
-        <h4 className="text-xs font-bold text-primary mb-3">Add External Resource</h4>
-        <form onSubmit={save} className="grid sm:grid-cols-2 gap-3">
-          {[
-            {l:'Title',       n:'title',       p:'Resource title'},
-            {l:'Provider',    n:'provider',    p:'e.g. Desiring God'},
-            {l:'External URL',n:'externalUrl', p:'https://...'},
-            {l:'Description', n:'description', p:'Brief description'},
-          ].map(({l,n,p})=>(
-            <div key={n}>
-              <label className="block text-xs font-semibold text-primary mb-1">{l}</label>
-              <input value={form[n]} onChange={e=>setForm(f=>({...f,[n]:e.target.value}))} placeholder={p} required
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
-            </div>
-          ))}
-          <div>
-            <label className="block text-xs font-semibold text-primary mb-1">Category</label>
-            <select value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs">
-              {['Devotional','Study Guide','Audio / Video','Reading Plan'].map(c=><option key={c}>{c}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-primary mb-1">Format</label>
-            <select value={form.format} onChange={e=>setForm(f=>({...f,format:e.target.value}))} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs">
-              {['External Link','PDF','Video','App Plan'].map(f=><option key={f}>{f}</option>)}
-            </select>
-          </div>
-          <div className="sm:col-span-2">
-            <button type="submit" disabled={saving} className="btn btn-primary text-xs py-2 px-5 disabled:opacity-50">
-              {saving?'Adding...':'Add Resource'}
-            </button>
-          </div>
-        </form>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-bold text-primary text-sm">Resources</h3>
+        <button onClick={()=> showForm ? closeForm() : setShowForm(true)} className="btn btn-primary text-xs py-1.5 px-4">
+          {showForm ? '− Close' : '+ Add Resource'}
+        </button>
       </div>
-      {!items.length ? <Empty msg="No resources yet." /> : (
-        <div className="space-y-2">
-          {items.map(r=>(
-            <div key={r._id} className="card p-4 flex items-center justify-between gap-4">
-              <div className="flex-grow min-w-0">
-                <p className="text-sm font-semibold text-primary truncate">{r.title}</p>
-                <p className="text-xs text-gray-400">{r.provider} · {r.category}</p>
+
+      {showForm && (
+        <div className="card p-5 mb-5">
+          <form onSubmit={save} className="space-y-4">
+            {editingId && <p className="text-sm font-bold text-primary">Editing: {items.find(x => x._id===editingId)?.title}</p>}
+            <div className="flex flex-wrap gap-2">
+              {KINDS.map(k => (
+                <button key={k.id} type="button" onClick={()=>setForm(f=>({...f, kind:k.id}))}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-colors ${form.kind===k.id?'bg-primary text-white border-primary':'border-gray-200 text-gray-500 hover:border-primary hover:text-primary'}`}>
+                  {k.label}
+                </button>
+              ))}
+            </div>
+
+            {form.kind === 'PDF' && (
+              <div>
+                <label className={label}>PDF document <span className="font-normal text-gray-400">· up to 25 MB</span></label>
+                {form.url ? (
+                  <div className="flex items-center gap-3 rounded-lg bg-cream px-4 py-3 text-sm">
+                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">PDF</span>
+                    <a href={form.url} target="_blank" rel="noreferrer" className="flex-1 truncate font-semibold text-primary hover:underline">{form.url.split('/').pop()}</a>
+                    <button type="button" onClick={()=>setForm(f=>({...f,url:'',fileSize:null}))} className="text-xs font-semibold text-red-600">Replace</button>
+                  </div>
+                ) : (
+                  <label className={drop}>
+                    {uploading ? 'Uploading…' : '+ Choose PDF'}
+                    <input type="file" accept="application/pdf" className="sr-only" disabled={uploading>0} onChange={e=>{ addPdf(e.target.files); e.target.value=''; }} />
+                  </label>
+                )}
               </div>
-              <a href={r.externalUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-secondary hover:underline shrink-0">Open →</a>
+            )}
+
+            {(form.kind === 'Video' || form.kind === 'Link') && (
+              <div>
+                <label className={label}>{form.kind === 'Video' ? 'YouTube link' : 'Website address'}</label>
+                <input type="url" required value={form.url} onChange={e=>setForm(f=>({...f,url:e.target.value}))}
+                  placeholder={form.kind === 'Video' ? 'https://www.youtube.com/watch?v=…' : 'https://…'} className={field} />
+                {form.kind === 'Video' && form.url && (ytId(form.url)
+                  ? <img src={`https://i.ytimg.com/vi/${ytId(form.url)}/mqdefault.jpg`} alt="Video preview" className="mt-2 h-28 rounded-lg object-cover" />
+                  : <p className="mt-1.5 text-xs text-amber-700">Not a YouTube link: visitors will be sent to this address to watch it.</p>)}
+              </div>
+            )}
+
+            {form.kind === 'Photo' && (
+              <div>
+                <label className={label}>Photos <span className="font-normal text-gray-400">· the first photo is the cover · up to 40</span></label>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {form.images.map((src, i) => (
+                    <div key={src} className="relative aspect-square overflow-hidden rounded-lg bg-gray-100">
+                      <img src={src} alt="" className="h-full w-full object-cover" />
+                      {i === 0
+                        ? <span className="absolute left-1.5 top-1.5 rounded bg-secondary px-1.5 py-0.5 text-[10px] font-bold text-white">Cover</span>
+                        : <button type="button" onClick={()=>setForm(f=>({...f,images:[f.images[i],...f.images.filter((_,j)=>j!==i)]}))} className="absolute left-1.5 top-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-primary">Make cover</button>}
+                      <button type="button" aria-label="Remove photo" onClick={()=>setForm(f=>({...f,images:f.images.filter((_,j)=>j!==i)}))}
+                        className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-red-600">×</button>
+                    </div>
+                  ))}
+                  {Array.from({ length: uploading }).map((_, i) => (
+                    <div key={`u${i}`} className="flex aspect-square items-center justify-center rounded-lg bg-gray-100">
+                      <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                    </div>
+                  ))}
+                  {form.images.length + uploading < 40 && (
+                    <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-gray-500 transition-colors hover:border-secondary hover:text-secondary-dark">
+                      <span className="text-2xl leading-none">+</span>
+                      <span className="mt-1 text-[11px] font-semibold">Add photos</span>
+                      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="sr-only" onChange={e=>{ addPhotos(e.target.files); e.target.value=''; }} />
+                    </label>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label className={label}>Title</label>
+              <input required value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))} placeholder="e.g. Foundations of Discipleship — Study Guide" className={field} />
+            </div>
+            <div>
+              <label className={label}>Short description <span className="font-normal text-gray-400">· optional</span></label>
+              <textarea value={form.description} onChange={e=>setForm(f=>({...f,description:e.target.value}))} rows={3} maxLength={1000} className={`${field} resize-y`} />
+            </div>
+
+            {(form.kind === 'PDF' || form.kind === 'Link') && (
+              <div>
+                <label className={label}>Cover image <span className="font-normal text-gray-400">· optional{form.kind==='PDF' ? ', a book-style cover is used otherwise' : ''}</span></label>
+                {form.thumbnail ? (
+                  <div className="flex items-center gap-3">
+                    <img src={form.thumbnail} alt="" className="h-16 w-24 rounded-lg object-cover" />
+                    <button type="button" onClick={()=>setForm(f=>({...f,thumbnail:''}))} className="text-xs font-semibold text-red-600">Remove</button>
+                  </div>
+                ) : (
+                  <label className={`${drop} py-3`}>
+                    + Choose image
+                    <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e=>{ addCover(e.target.files); e.target.value=''; }} />
+                  </label>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2">
+              <input type="checkbox" id="rpub" checked={form.published} onChange={e=>setForm(f=>({...f,published:e.target.checked}))} className="w-4 h-4 accent-secondary" />
+              <label htmlFor="rpub" className="text-xs text-gray-600">Show on the website now</label>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button type="submit" disabled={saving || uploading > 0} className="btn btn-primary text-sm py-2.5 px-6 disabled:opacity-50">
+                {uploading > 0 ? 'Uploading…' : saving ? 'Saving…' : editingId ? 'Save changes' : 'Add resource'}
+              </button>
+              {editingId && <button type="button" onClick={closeForm} className="text-sm font-semibold text-gray-500 hover:text-primary">Cancel</button>}
+            </div>
+          </form>
+        </div>
+      )}
+
+      {!items.length ? <Empty msg="No resources yet. Add a PDF, video, photos or a link." /> : (
+        <div className="space-y-2">
+          {items.map(r => (
+            <div key={r._id} className="card p-3 sm:p-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
+              {thumbOf(r)
+                ? <img src={mediaUrl(thumbOf(r))} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+                : <div className="w-14 h-14 rounded-lg bg-primary-dark shrink-0 flex items-center justify-center text-[10px] font-bold text-secondary-light">{r.kind}</div>}
+              <div className="flex-grow min-w-0">
+                <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                  <p className="text-sm font-semibold text-primary truncate">{r.title}</p>
+                  {!r.published && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Hidden</span>}
+                </div>
+                <p className="text-xs text-gray-400">
+                  {KINDS.find(k=>k.id===r.kind)?.label}
+                  {r.kind==='Photo' && ` · ${r.images?.length || 1} photos`} · opened {r.downloads || 0}×
+                </p>
+              </div>
+              <div className="flex w-full shrink-0 justify-end gap-1.5 sm:w-auto">
+                <a href={mediaUrl(r.url)} target="_blank" rel="noreferrer" className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-cream">Open</a>
+                <button type="button" disabled={busy[r._id]} onClick={()=>startEdit(r)} className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-cream disabled:opacity-50">Edit</button>
+                <button type="button" disabled={busy[r._id]} onClick={()=>togglePublished(r)} className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-cream disabled:opacity-50">{r.published ? 'Hide' : 'Show'}</button>
+                <button type="button" disabled={busy[r._id]} onClick={()=>remove(r)} className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50">Delete</button>
+              </div>
             </div>
           ))}
         </div>

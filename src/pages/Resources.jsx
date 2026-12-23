@@ -1,315 +1,202 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import PageHero from '../components/common/PageHero';
+import Reveal from '../components/common/Reveal';
+import Lightbox, { Icon } from '../components/common/Lightbox';
+import BibleReader from '../components/resources/BibleReader';
+import { LogoMark } from '../components/common/Logo';
+import { API, mediaUrl } from '../lib/api';
+import { youtubeId } from '../lib/media';
 
-/**
- * @typedef {Object} Resource
- * @property {string} id
- * @property {string} title
- * @property {'Devotional' | 'Study Guide' | 'Audio / Video' | 'Reading Plan'} category
- * @property {string} description
- * @property {string} externalUrl
- * @property {string} provider
- * @property {'PDF' | 'External Link' | 'Video' | 'App Plan'} format
- */
-
-/** @type {Resource[]} */
-const resources = [
-  // ── Devotionals ──────────────────────────────────────────────
-  {
-    id: 'our-daily-bread',
-    title: 'Our Daily Bread — Daily Devotional',
-    category: 'Devotional',
-    description:
-      'Short, Scripture-rooted daily readings from one of the most trusted devotional publishers. Available online, as a PDF, or through their app.',
-    externalUrl: 'https://odb.org/',
-    provider: 'Our Daily Bread Ministries',
-    format: 'External Link',
-  },
-  {
-    id: 'devo-spurgeon',
-    title: 'Morning & Evening by C.H. Spurgeon',
-    category: 'Devotional',
-    description:
-      'Classic twice-daily devotional by the "Prince of Preachers." Deep, rich, and saturated in Scripture. Free to read online.',
-    externalUrl: 'https://www.ccel.org/ccel/spurgeon/moreve.html',
-    provider: 'Christian Classics Ethereal Library',
-    format: 'External Link',
-  },
-  {
-    id: 'youversion-devotionals',
-    title: 'YouVersion Bible App Devotionals',
-    category: 'Devotional',
-    description:
-      'Hundreds of guided devotional plans on topics like prayer, faith, and spiritual growth. Syncs across devices and available offline.',
-    externalUrl: 'https://www.bible.com/reading-plans',
-    provider: 'YouVersion / Life.Church',
-    format: 'App Plan',
-  },
-
-  // ── Study Guides ─────────────────────────────────────────────
-  {
-    id: 'precept-ministries',
-    title: 'Inductive Bible Study Method Guide',
-    category: 'Study Guide',
-    description:
-      'Comprehensive guide to the Inductive Bible Study method — observe, interpret, apply. Ideal for the Scripture Exegesis Intensive track.',
-    externalUrl: 'https://www.precept.org/study/inductive-bible-study/',
-    provider: 'Precept Ministries International',
-    format: 'External Link',
-  },
-  {
-    id: 'blue-letter-bible',
-    title: 'Blue Letter Bible — Study Tools',
-    category: 'Study Guide',
-    description:
-      'Free online tool for word studies, concordances, commentaries, and interlinear Scripture. Excellent for hermeneutics and exegesis.',
-    externalUrl: 'https://www.blueletterbible.org/',
-    provider: 'Blue Letter Bible',
-    format: 'External Link',
-  },
-  {
-    id: 'discipleship-library',
-    title: 'The Navigators — Discipleship Tools',
-    category: 'Study Guide',
-    description:
-      'Practical tools for personal discipleship, including the Wheel illustration, topical memory system, and one-on-one mentorship guides.',
-    externalUrl: 'https://www.navigators.org/resource-library/',
-    provider: 'The Navigators',
-    format: 'External Link',
-  },
-
-  // ── Audio / Video ─────────────────────────────────────────────
-  {
-    id: 'tim-keller-sermons',
-    title: 'Tim Keller Sermon Archive',
-    category: 'Audio / Video',
-    description:
-      'Hundreds of free sermons on the Gospel, discipleship, suffering, and cultural engagement from one of the most influential preachers of our generation.',
-    externalUrl: 'https://gospelinlife.com/downloads/sermons/',
-    provider: 'Gospel in Life / Redeemer City to City',
-    format: 'Video',
-  },
-  {
-    id: 'desiringgod-messages',
-    title: 'Desiring God — Messages & Articles',
-    category: 'Audio / Video',
-    description:
-      'Thousands of free articles, sermons, and videos on Christian hedonism, Bible theology, and practical godliness from John Piper and others.',
-    externalUrl: 'https://www.desiringgod.org/messages',
-    provider: 'Desiring God Ministries',
-    format: 'Video',
-  },
-  {
-    id: 'africans-study-bible-video',
-    title: 'Africa Study Bible — Contextual Resources',
-    category: 'Audio / Video',
-    description:
-      'Video resources and articles from African theologians and pastors, applying Scripture to the African context and experience.',
-    externalUrl: 'https://africastudybible.com/resources/',
-    provider: 'Oasis International',
-    format: 'External Link',
-  },
-
-  // ── Reading Plans ─────────────────────────────────────────────
-  {
-    id: 'bible-project-plan',
-    title: 'The Bible Project — Read Scripture Plans',
-    category: 'Reading Plan',
-    description:
-      'Beautifully animated overviews and reading plans that walk you through the entire Bible with theological depth and narrative context.',
-    externalUrl: 'https://bibleproject.com/guides/',
-    provider: 'BibleProject',
-    format: 'App Plan',
-  },
-  {
-    id: 'mcheyne-plan',
-    title: 'Robert Murray M\'Cheyne Bible Reading Plan',
-    category: 'Reading Plan',
-    description:
-      'The classic plan that takes you through the New Testament and Psalms twice, and the rest of the Old Testament once, in a year.',
-    externalUrl: 'https://www.mcheyne.info/calendar.pdf',
-    provider: 'Public Domain',
-    format: 'PDF',
-  },
-  {
-    id: 'chronological-plan',
-    title: 'Chronological Bible Reading Plan',
-    category: 'Reading Plan',
-    description:
-      'Read the Bible in the order events occurred — from Creation to Revelation. Helpful for understanding the grand narrative of Scripture.',
-    externalUrl: 'https://www.bible.com/reading-plans/17290-chronological-bible-reading-plan',
-    provider: 'YouVersion / Life.Church',
-    format: 'App Plan',
-  },
+const FILTERS = [
+  { id: 'all',   label: 'All' },
+  { id: 'PDF',   label: 'Documents' },
+  { id: 'Video', label: 'Videos' },
+  { id: 'Photo', label: 'Photos' },
+  { id: 'Link',  label: 'Links' },
 ];
 
-const categories = ['All', 'Devotional', 'Study Guide', 'Audio / Video', 'Reading Plan'];
+const ICONS = {
+  PDF:   'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+  Video: 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+  Photo: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+  Link:  'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14',
+};
+const ACTION = { PDF: 'Read', Video: 'Watch', Photo: 'View photos', Link: 'Visit' };
+const LABEL  = { PDF: 'Document', Video: 'Video', Photo: 'Photos', Link: 'Link' };
 
+const sizeText = (b) => (b ? (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`) : '');
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
-const categoryColors = {
-  Devotional:     'bg-accent text-primary',
-  'Study Guide':  'bg-accent text-primary',
-  'Audio / Video':'bg-accent text-primary',
-  'Reading Plan': 'bg-accent text-primary',
+const coverOf = (r) => {
+  if (r.thumbnail) return mediaUrl(r.thumbnail);
+  if (r.kind === 'Photo') return mediaUrl(r.images?.[0] || r.url);
+  if (r.kind === 'Video') { const id = youtubeId(r.url); return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''; }
+  return '';
 };
 
-const ResourceCard = ({ resource }) => (
-  <div className="card flex flex-col group">
-    <div className="p-6 flex flex-col flex-grow">
-      {/* Top row: category + format */}
-      <div className="flex items-start justify-between gap-3 mb-4">
-        <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${categoryColors[resource.category]}`}>
-          {resource.category}
-        </span>
-        <span className="inline-flex items-center gap-1 text-xs text-gray-500 bg-cream px-2 py-1 rounded-full border border-gray-200">
-          {resource.format}
-        </span>
-      </div>
-
-      <h5 className="mb-2 leading-snug group-hover:text-secondary transition-colors">
-        {resource.title}
-      </h5>
-
-      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-        {resource.provider}
-      </p>
-
-      <p className="text-neutral text-sm leading-relaxed flex-grow mb-5">
-        {resource.description}
-      </p>
-
-      {/* External link CTA */}
-      <a
-        href={resource.externalUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn btn-teal border border-accent-dark w-full text-sm mt-auto group-hover:bg-secondary group-hover:text-white group-hover:border-secondary transition-all"
-      >
-        Open Resource
-        <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-        </svg>
-      </a>
-    </div>
-  </div>
-);
-
-const Resources = () => {
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [query, setQuery] = useState('');
-
-  const filtered = resources.filter((r) => {
-    const matchesCategory = activeCategory === 'All' || r.category === activeCategory;
-    const matchesQuery =
-      query.trim() === '' ||
-      r.title.toLowerCase().includes(query.toLowerCase()) ||
-      r.provider.toLowerCase().includes(query.toLowerCase()) ||
-      r.description.toLowerCase().includes(query.toLowerCase());
-    return matchesCategory && matchesQuery;
-  });
-
+/* The visual at the top of each card. */
+const Cover = ({ r }) => {
+  const src = coverOf(r);
   return (
-    <div className="min-h-screen bg-cream">
-
-      {/* ── Hero ── */}
-            <PageHero
-        eyebrow="Resources"
-        title="Resources"
-        crumb="Resources"
-        compact
-        image="/images/community/bible-study-workshop.webp"
-        lead="Hand-picked tools for study, devotion and growth."
-      />
-
-      {/* ── Filters ── */}
-      <section className="sticky top-[108px] lg:top-[120px] z-30 bg-white border-b border-gray-200 shadow-sm">
-        <div className="container-custom py-4">
-          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-            {/* Category tabs */}
-            <div className="flex flex-wrap gap-2">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all ${
-                    activeCategory === cat
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-white text-neutral border-gray-200 hover:border-primary hover:text-primary'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            {/* Search */}
-            <div className="relative w-full sm:w-64">
-              <svg
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"
-                fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search resources..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary bg-cream"
-              />
-            </div>
+    <div className="relative aspect-[16/10] overflow-hidden bg-primary-dark">
+      {src ? (
+        <img src={src} alt="" loading="lazy" decoding="async"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      ) : r.kind === 'PDF' ? (
+        // A book-like cover for documents without an image
+        <div className="flex h-full items-center justify-center bg-gradient-to-br from-primary-dark via-primary to-primary-light p-6">
+          <div className="relative flex h-full max-h-40 w-28 flex-col justify-between rounded-r-md rounded-l-sm border-l-4 border-secondary bg-cream p-3 shadow-2xl transition-transform duration-500 group-hover:-rotate-2">
+            <p className="line-clamp-4 font-display text-[11px] leading-tight text-primary-dark">{r.title}</p>
+            <LogoMark tone="dark" className="h-7 w-7 self-end opacity-70" small />
           </div>
         </div>
+      ) : (
+        <div className="flex h-full items-center justify-center bg-gradient-to-br from-primary-dark to-primary">
+          <span className="font-display text-2xl text-white/80">{host(r.url)}</span>
+        </div>
+      )}
+
+      {r.kind === 'Video' && (
+        <span className="absolute inset-0 flex items-center justify-center bg-primary-dark/20 transition-colors group-hover:bg-primary-dark/35">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-primary-dark shadow-xl transition-transform duration-300 group-hover:scale-110">
+            <svg className="ml-1 h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+          </span>
+        </span>
+      )}
+      {r.kind === 'Photo' && (r.images?.length || 0) > 1 && (
+        <span className="absolute bottom-3 right-3 rounded-full bg-primary-dark/80 px-3 py-1 text-xs font-medium text-white backdrop-blur">{r.images.length} photos</span>
+      )}
+      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-primary-dark shadow">
+        <Icon d={ICONS[r.kind]} className="h-3.5 w-3.5 text-secondary-dark" /> {LABEL[r.kind]}
+      </span>
+    </div>
+  );
+};
+
+/* Plays a YouTube video in place. */
+const VideoModal = ({ r, onClose }) => {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={r.title}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-primary-dark/95 p-4 backdrop-blur-sm"
+      onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="w-full max-w-5xl">
+        <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-2xl">
+          <iframe title={r.title} className="h-full w-full" allowFullScreen
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            src={`https://www.youtube-nocookie.com/embed/${youtubeId(r.url)}?autoplay=1&rel=0`} />
+        </div>
+        <p className="mt-4 font-display text-xl text-white">{r.title}</p>
+      </div>
+      <button type="button" onClick={onClose} aria-label="Close"
+        className="absolute right-4 top-4 rounded-full bg-white/10 p-2.5 text-white transition-colors hover:bg-white/20">
+        <Icon d="M6 18L18 6M6 6l12 12" />
+      </button>
+    </div>
+  );
+};
+
+const Resources = () => {
+  const [items, setItems]     = useState([]);
+  const [filter, setFilter]   = useState('all');
+  const [video, setVideo]     = useState(null);
+  const [album, setAlbum]     = useState(null);   // { photos, index }
+
+  useEffect(() => {
+    fetch(`${API}/resources`).then((r) => r.json()).then((d) => { if (d.success) setItems(d.data); }).catch(() => {});
+  }, []);
+
+  const count = (k) => items.filter((r) => r.kind === k).length;
+  const shown = filter === 'all' ? items : items.filter((r) => r.kind === filter);
+  const filters = FILTERS.filter((f) => f.id === 'all' || count(f.id) > 0);
+
+  const open = (r) => {
+    fetch(`${API}/resources/${r._id}/download`).catch(() => {});   // count opens
+    if (r.kind === 'Video' && youtubeId(r.url)) return setVideo(r);
+    if (r.kind === 'Photo') return setAlbum({ photos: r.images?.length ? r.images : [r.url], index: 0 });
+    window.open(mediaUrl(r.url), '_blank', 'noopener,noreferrer');
+  };
+
+  const moveAlbum = useCallback((step) => setAlbum((a) => ({ ...a, index: (a.index + step + a.photos.length) % a.photos.length })), []);
+  const closeAlbum = useCallback(() => setAlbum(null), []);
+  const closeVideo = useCallback(() => setVideo(null), []);
+
+  return (
+    <div className="bg-cream">
+      <PageHero slim rule={false} title="Resources" image="/images/community/bible-study-workshop.webp" />
+
+      {/* ── The Bible ── */}
+      <section className="relative isolate overflow-x-clip bg-primary-dark pb-12 pt-4 md:pb-20 md:pt-6">
+        <LogoMark tone="light" className="pointer-events-none absolute -right-24 -top-24 -z-10 hidden h-[28rem] w-[28rem] opacity-[0.04] lg:block" />
+        <div className="absolute -left-40 bottom-0 -z-10 h-[420px] w-[420px] rounded-full bg-secondary-light/10 blur-3xl" aria-hidden="true" />
+        <div className="container-custom max-w-5xl">
+          <Reveal className="mb-6 text-center md:mb-8">
+            <h2 className="font-display text-3xl text-white md:text-5xl">The Holy <em className="font-medium italic text-secondary-light">Bible</em></h2>
+            <p className="mx-auto mt-3 max-w-xl text-white/70">&ldquo;Your word is a lamp to my feet and a light to my path.&rdquo; <span className="whitespace-nowrap text-secondary-light">Psalm 119:105</span></p>
+            {items.length > 0 && (
+              <a href="#library" onClick={(e) => { e.preventDefault(); document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' }); }}
+                className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-secondary-light hover:text-secondary-light">
+                Study library: documents, videos &amp; photos
+                <Icon d="M19 14l-7 7m0 0l-7-7m7 7V3" className="h-4 w-4" />
+              </a>
+            )}
+          </Reveal>
+          <BibleReader />
+        </div>
       </section>
 
-      {/* ── Resource Grid ── */}
-      <section className="section-padding">
-        <div className="container-custom">
-          {/* Result count */}
-          <p className="text-sm text-gray-500 mb-8">
-            Showing <span className="font-semibold text-primary">{filtered.length}</span> resource{filtered.length !== 1 ? 's' : ''}
-            {activeCategory !== 'All' && <> in <span className="font-semibold text-primary">{activeCategory}</span></>}
-          </p>
+      {/* ── Library (uploaded by the admin) ── */}
+      {items.length > 0 && (
+        <section id="library" className="scroll-mt-28 py-12 md:py-20 lg:scroll-mt-32">
+          <div className="container-custom">
+            <div className="mb-8 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
+              <h2 className="section-title">Study <em className="font-medium italic text-secondary">library</em></h2>
+              {filters.length > 2 && (
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" role="tablist">
+                  {filters.map((f) => (
+                    <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} onClick={() => setFilter(f.id)}
+                      className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${filter === f.id ? 'bg-primary-dark text-white' : 'bg-white text-primary ring-1 ring-primary/10 hover:ring-primary/30'}`}>
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-          {filtered.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filtered.map((resource) => (
-                <ResourceCard key={resource.id} resource={resource} />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {shown.map((r, i) => (
+                <Reveal key={r._id} delay={(i % 3) * 80}>
+                  <button type="button" onClick={() => open(r)}
+                    className="group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white text-left ring-1 ring-primary/5 transition-all duration-500 hover:-translate-y-1 hover:shadow-lift">
+                    <Cover r={r} />
+                    <div className="flex flex-1 flex-col p-5 md:p-6">
+                      <h3 className="font-display text-xl leading-snug text-primary-dark transition-colors group-hover:text-secondary-dark">{r.title}</h3>
+                      {r.description && <p className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-gray-600">{r.description}</p>}
+                      <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-sm">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
+                          {ACTION[r.kind]}
+                          <Icon d="M17 8l4 4m0 0l-4 4m4-4H3" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                        </span>
+                        <span className="text-gray-400">
+                          {r.kind === 'PDF' ? sizeText(r.fileSize) : r.kind === 'Link' ? host(r.url) : ''}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                </Reveal>
               ))}
             </div>
-          ) : (
-            <div className="text-center py-24">
-              <p className="text-neutral font-semibold text-lg">No resources found</p>
-              <p className="text-gray-600 text-[15px] mt-1">Try a different category or search term.</p>
-              <button
-                onClick={() => { setActiveCategory('All'); setQuery(''); }}
-                className="btn btn-teal mt-4 text-sm"
-              >
-                Clear Filters
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
-      {/* ── Suggest a Resource ── */}
-      <section className="bg-white border-t border-gray-200 section-padding">
-        <div className="container-custom text-center max-w-xl mx-auto">
-          <h3 className="mb-2">Know a Great Resource?</h3>
-          <p className="text-neutral text-sm mb-6">
-            Send us a devotional, study tool or reading plan that has helped you.
-          </p>
-          <a
-            href="mailto:info@melchizedeckbeams.co.ke?subject=Resource Suggestion"
-            className="btn btn-primary"
-          >
-            Suggest a Resource
-          </a>
-        </div>
-      </section>
-
+      {video && <VideoModal r={video} onClose={closeVideo} />}
+      {album && <Lightbox photos={album.photos} index={album.index} onClose={closeAlbum} onMove={moveAlbum} />}
     </div>
   );
 };

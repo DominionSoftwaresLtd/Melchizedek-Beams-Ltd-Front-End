@@ -69,14 +69,7 @@ const Gallery = () => {
     <div className="min-h-screen bg-cream">
 
       {/* Compact Hero with Background Photo */}
-            <PageHero
-        eyebrow="Gallery"
-        title="Gallery"
-        crumb="Gallery"
-        compact
-        image="/images/community/fellowship-church-community.webp"
-        lead="Moments from our programmes, conferences and community life."
-      />
+      <PageHero slim title="Gallery" image="/images/community/fellowship-church-community.webp" />
 
       {/* Responsive Photo Grid: 2 cols mobile -> 3 sm -> 4 lg -> 5 xl */}
       <section className="py-8 md:py-14 md:py-20">

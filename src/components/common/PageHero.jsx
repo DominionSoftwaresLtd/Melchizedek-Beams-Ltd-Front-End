@@ -14,6 +14,7 @@ const PageHero = ({
   children,
   compact = false,
   slim = false,
+  rule = true,   // thin gold line along the bottom edge
 }) => (slim ? (
   <section className="relative isolate overflow-hidden bg-primary-dark text-white">
     <img
@@ -27,7 +28,7 @@ const PageHero = ({
     <div className="container-custom flex flex-col items-center py-7 text-center md:py-9">
       <h1 className="text-white text-3xl md:text-[2.5rem] leading-tight">{title}</h1>
     </div>
-    <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-secondary/60 to-transparent" aria-hidden="true" />
+    {rule && <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-secondary/60 to-transparent" aria-hidden="true" />}
   </section>
 ) : (
   <section className="relative isolate overflow-hidden bg-primary-dark text-white">
