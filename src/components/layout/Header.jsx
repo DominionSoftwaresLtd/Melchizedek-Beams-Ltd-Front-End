@@ -5,17 +5,20 @@ import Logo from '../common/Logo';
 import WhatsAppIcon from '../common/WhatsAppIcon';
 import { EMAIL, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_URL } from '../../lib/contact';
 
-const ministryLinks = [
-  { name: 'Discipleship',    path: '/discipleship',    sub: 'Grounded, multiplying leaders' },
-  { name: 'Marketplace',     path: '/marketplace',     sub: 'Faith at work' },
-  { name: 'Church Planting', path: '/church-planting', sub: 'Groups that help every member grow' },
+const programmeLinks = [
+  { name: 'Discipleship',           path: '/programmes#discipleship' },
+  { name: 'Church Planting',        path: '/programmes#church-planting' },
+  { name: 'Marketplace',            path: '/programmes#marketplace' },
+  { name: 'Specialty Groups',       path: '/programmes#specialty-groups' },
+  { name: 'Evangelism & Nurture',   path: '/programmes#evangelism' },
+  { name: 'Life Coaching & Skills', path: '/programmes#life-coaching' },
+  { name: 'Community Development',  path: '/programmes#community-development' },
 ];
 
 const navigation = [
   { name: 'Home',       path: '/' },
   { name: 'About',      path: '/about' },
-  { name: 'Programmes', path: '/programmes' },
-  { name: 'Ministries', children: ministryLinks },
+  { name: 'Programmes', path: '/programmes', children: programmeLinks },
   { name: 'News',       path: '/news' },
   { name: 'Gallery',    path: '/gallery' },
   { name: 'Resources',  path: '/resources' },
@@ -47,7 +50,7 @@ const Header = () => {
     setMobileMinistriesOpen(false);
     setMinistriesOpen(false);
     setUserMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -79,7 +82,8 @@ const Header = () => {
   }, [menuOpen]);
 
   const isActive = (path) => (path === '/' ? location.pathname === '/' : location.pathname.startsWith(path));
-  const ministryActive = ministryLinks.some((m) => isActive(m.path));
+  const ministryActive = isActive('/programmes') || programmeLinks.some((m) => isActive(m.path));
+  const isCurrent = (path) => (path.includes('#') ? location.pathname + location.hash === path : isActive(path));
 
   const linkTone = solid
     ? 'text-primary/80 hover:text-primary'
@@ -115,7 +119,7 @@ const Header = () => {
             <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" /> WhatsApp
           </a>
           <span className="hidden h-3 w-px bg-white/20 md:block" aria-hidden="true" />
-          <span className="hidden md:inline">Nairobi, Kenya</span>
+          <span className="hidden md:inline">Kisii, Kenya</span>
         </div>
       </div>
 
@@ -141,7 +145,7 @@ const Header = () => {
                     <Chevron open={ministriesOpen} />
                   </button>
                   <div
-                    className={`absolute left-1/2 top-full pt-3 w-72 -translate-x-1/2 transition-all duration-200 ${
+                    className={`absolute left-1/2 top-full pt-3 w-64 -translate-x-1/2 transition-all duration-200 ${
                       ministriesOpen ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-1'
                     }`}
                   >
@@ -150,14 +154,14 @@ const Header = () => {
                         <Link
                           key={m.path}
                           to={m.path}
-                          className={`block rounded-xl px-4 py-3 transition-colors ${isActive(m.path) ? 'bg-accent' : 'hover:bg-cream'}`}
+                          className={`block rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${isCurrent(m.path) ? 'bg-accent text-primary' : 'text-primary/85 hover:bg-cream hover:text-primary'}`}
                         >
-                          <span>
-                            <span className="block text-sm font-bold text-primary">{m.name}</span>
-                            <span className="block text-[13px] text-gray-600">{m.sub}</span>
-                          </span>
+                          {m.name}
                         </Link>
                       ))}
+                      <Link to={item.path} className="mt-1 block border-t border-gray-100 px-4 pb-2 pt-3 text-sm font-semibold text-secondary-dark hover:text-primary">
+                        All programmes
+                      </Link>
                     </div>
                   </div>
                 </li>
@@ -253,10 +257,14 @@ const Header = () => {
                       <div className="mb-3 ml-3 border-l-2 border-secondary-light/60 pl-3">
                         {item.children.map((m) => (
                           <Link key={m.path} to={m.path} tabIndex={mobileMinistriesOpen ? 0 : -1}
-                            className={`block rounded-md px-3 py-2.5 text-[14.5px] font-medium ${isActive(m.path) ? 'bg-accent text-primary' : 'text-gray-600 hover:text-primary'}`}>
+                            className={`block rounded-md px-3 py-2.5 text-[14.5px] font-medium ${isCurrent(m.path) ? 'bg-accent text-primary' : 'text-gray-600 hover:text-primary'}`}>
                             {m.name}
                           </Link>
                         ))}
+                        <Link to={item.path} tabIndex={mobileMinistriesOpen ? 0 : -1}
+                          className="block px-3 py-2.5 text-[14.5px] font-semibold text-secondary-dark">
+                          All programmes
+                        </Link>
                       </div>
                     </div>
                   </div>

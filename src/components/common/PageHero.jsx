@@ -13,7 +13,23 @@ const PageHero = ({
   crumb,
   children,
   compact = false,
-}) => (
+  slim = false,
+}) => (slim ? (
+  <section className="relative isolate overflow-hidden bg-primary-dark text-white">
+    <img
+      src={image}
+      alt=""
+      aria-hidden="true"
+      className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30"
+      fetchpriority="high"
+    />
+    <div className="absolute inset-0 -z-10 bg-gradient-to-r from-primary-dark/95 via-primary/90 to-primary-dark/95" aria-hidden="true" />
+    <div className="container-custom flex flex-col items-center py-7 text-center md:py-9">
+      <h1 className="text-white text-3xl md:text-[2.5rem] leading-tight">{title}</h1>
+    </div>
+    <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-secondary/60 to-transparent" aria-hidden="true" />
+  </section>
+) : (
   <section className="relative isolate overflow-hidden bg-primary-dark text-white">
     <img
       src={image}
@@ -41,6 +57,6 @@ const PageHero = ({
     </div>
     <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-secondary/60 to-transparent" aria-hidden="true" />
   </section>
-);
+));
 
 export default PageHero;

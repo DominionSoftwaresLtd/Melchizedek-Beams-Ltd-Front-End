@@ -11,9 +11,6 @@ import { DONATIONS_ENABLED } from './lib/api';
 // Route-level code splitting: only the home page ships in the first bundle
 const About            = lazy(() => import('./pages/About'));
 const Programmes       = lazy(() => import('./pages/Programmes'));
-const Discipleship     = lazy(() => import('./pages/Discipleship'));
-const Marketplace      = lazy(() => import('./pages/Marketplace'));
-const ChurchPlanting   = lazy(() => import('./pages/ChurchPlanting'));
 const Gallery          = lazy(() => import('./pages/Gallery'));
 const News             = lazy(() => import('./pages/News'));
 const ArticleDetail    = lazy(() => import('./pages/ArticleDetail'));
@@ -61,9 +58,9 @@ function AppRoutes() {
               <Route path="/"                element={<Home />} />
               <Route path="/about"           element={<About />} />
               <Route path="/programmes"      element={<Programmes />} />
-              <Route path="/discipleship"    element={<Discipleship />} />
-              <Route path="/marketplace"     element={<Marketplace />} />
-              <Route path="/church-planting" element={<ChurchPlanting />} />
+              <Route path="/discipleship"    element={<Navigate to="/programmes#discipleship" replace />} />
+              <Route path="/marketplace"     element={<Navigate to="/programmes#marketplace" replace />} />
+              <Route path="/church-planting" element={<Navigate to="/programmes#church-planting" replace />} />
               <Route path="/gallery"         element={<Gallery />} />
               <Route path="/news"            element={<News />} />
               <Route path="/news/:slug"      element={<ArticleDetail />} />

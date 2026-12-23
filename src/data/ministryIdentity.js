@@ -57,7 +57,7 @@ export const POLICY_OF_ADMINISTRATION = [
     pillar: 'Marketplace',
     subtitle: 'Restoration & Reformation',
     shortTitle: 'Marketplace · Restoration & Reformation',
-    to: '/marketplace',
+    to: '/programmes#marketplace',
     summary:
       'A professional priesthood in the Order of Melchizedek (1 Peter 2:9) — addressing foundational value gaps and guiding laymen into responsible study of God\'s Word for ministry.',
     points: [
@@ -78,7 +78,7 @@ export const POLICY_OF_ADMINISTRATION = [
     pillar: 'Church-Planting',
     subtitle: 'Ephesians 4:16 · Specialty Groups',
     shortTitle: 'Church-Planting · Ephesians 4:16',
-    to: '/church-planting',
+    to: '/programmes#church-planting',
     summary:
       'Organizing specialty groups within the Church to help individuals find meaningful and relevant needs to fill and address while walking in their spiritual anointing.',
     points: [
@@ -99,7 +99,7 @@ export const POLICY_OF_ADMINISTRATION = [
     pillar: 'Discipleship',
     subtitle: 'Multiplication · Grounded Leaders',
     shortTitle: 'Discipleship · Grounded Leaders',
-    to: '/discipleship',
+    to: '/programmes#discipleship',
     summary:
       'Multiplication of grounded leaders equipped to serve as Ambassadors for Christ through evangelism, nurture, life coaching, and community building.',
     points: [

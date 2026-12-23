@@ -13,9 +13,9 @@ const columns = [
   {
     title: 'Ministries',
     links: [
-      { label: 'Discipleship',    to: '/discipleship' },
-      { label: 'Marketplace',     to: '/marketplace' },
-      { label: 'Church Planting', to: '/church-planting' },
+      { label: 'Discipleship',    to: '/programmes#discipleship' },
+      { label: 'Marketplace',     to: '/programmes#marketplace' },
+      { label: 'Church Planting', to: '/programmes#church-planting' },
       { label: 'Programmes',      to: '/programmes' },
     ],
   },
@@ -32,7 +32,7 @@ const columns = [
 ];
 
 const contacts = [
-  { text: 'Nairobi, Kenya' },
+  { text: 'Kisii, Kenya' },
   { text: 'info@melchizedeckbeams.co.ke', href: 'mailto:info@melchizedeckbeams.co.ke' },
   { text: '+254 785 664 087', href: 'tel:+254785664087' },
   { text: 'WhatsApp us', href: 'https://wa.me/254785664087', external: true },
@@ -44,7 +44,7 @@ const Footer = () => {
   return (
     <>
     {/* Scripture band — a white break between page content and the footer */}
-    <section className="border-t border-gray-100 bg-white py-14 text-center md:py-16">
+    <section className="border-t border-gray-100 bg-white py-10 text-center md:py-14">
       <div className="container-custom">
         <span className="mx-auto mb-6 block h-[3px] w-12 bg-secondary-light" aria-hidden="true" />
         <p className="mx-auto max-w-3xl font-display text-2xl leading-snug text-primary-dark text-balance md:text-3xl">
@@ -62,7 +62,7 @@ const Footer = () => {
           <div className="lg:col-span-4">
             <Logo inverted />
             <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-white/65">
-              Discipleship, life coaching and community development in Nairobi, Kenya.
+              Discipleship, life coaching and community development in Kisii, Kenya.
             </p>
             <div className="mt-6 flex gap-2.5">
               {socials.map(({ label, path }) => (

@@ -37,7 +37,7 @@ const AboutSnippet = () => (
           <p className="mx-auto mt-5 leading-relaxed text-gray-600">
             From new birth to making disciple makers — every believer is walked through each stage.
           </p>
-          <Link to="/discipleship" className="btn btn-outline !rounded-lg mt-8">Learn More</Link>
+          <Link to="/programmes#discipleship" className="btn btn-outline !rounded-lg mt-8">Learn More</Link>
         </Reveal>
       </div>
     </section>
