@@ -1,10 +1,11 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ScrollToTop from './components/common/ScrollToTop';
 import Header from './components/layout/Header';
+import AdminHeader from './components/layout/AdminHeader';
 import Footer from './components/layout/Footer';
-import WhatsAppButton from './components/common/WhatsAppButton';
+import Assistant from './components/assistant/Assistant';
 import Home from './pages/Home';
 import { DONATIONS_ENABLED } from './lib/api';
 
@@ -16,10 +17,10 @@ const News             = lazy(() => import('./pages/News'));
 const ArticleDetail    = lazy(() => import('./pages/ArticleDetail'));
 const Donate           = lazy(() => import('./pages/Donate'));
 const Resources        = lazy(() => import('./pages/Resources'));
+const Contact          = lazy(() => import('./pages/Contact'));
 const SignIn           = lazy(() => import('./pages/auth/SignIn'));
 const ForgotPassword   = lazy(() => import('./pages/auth/ForgotPassword'));
 const StudentDashboard = lazy(() => import('./pages/student/StudentDashboard'));
-const AdminLogin       = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard   = lazy(() => import('./pages/admin/AdminDashboard'));
 const NotFound         = lazy(() => import('./pages/NotFound'));
 
@@ -35,13 +36,22 @@ const PageLoader = () => (
 // Route guards
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <PageLoader />;
-  if (!user) return <Navigate to="/signin" replace />;
+  if (!user) return <Navigate to="/signin" replace state={{ from: location }} />;
   if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/" replace />;
   return children;
 };
 
 function AppRoutes() {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const isAdmin = user?.role === 'admin';
+  // Sign-in screens are full-screen: no site header or footer
+  const bare = ['/signin', '/forgot-password'].includes(pathname);
+
+  // Admins work inside the admin area until they sign out
+  if (isAdmin && !pathname.startsWith('/admin')) return <Navigate to="/admin/dashboard" replace />;
 
   return (
     <>
@@ -50,7 +60,7 @@ function AppRoutes() {
         Skip to content
       </a>
       <div className="flex flex-col min-h-screen">
-        <Header />
+        {!bare && (isAdmin ? <AdminHeader /> : <Header />)}
         <main id="main" className="flex-grow">
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -65,12 +75,14 @@ function AppRoutes() {
               <Route path="/news"            element={<News />} />
               <Route path="/news/:slug"      element={<ArticleDetail />} />
               <Route path="/resources"       element={<Resources />} />
+              <Route path="/contact"         element={<Contact />} />
               <Route path="/donate"          element={DONATIONS_ENABLED ? <Donate /> : <Navigate to="/" replace />} />
 
               {/* Auth */}
               <Route path="/signin"          element={<SignIn />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/admin/login"     element={<AdminLogin />} />
+              <Route path="/admin/login"     element={<Navigate to="/signin" replace />} />
+              <Route path="/login"           element={<Navigate to="/signin" replace />} />
 
               {/* Student portal */}
               <Route path="/dashboard" element={
@@ -90,8 +102,8 @@ function AppRoutes() {
             </Routes>
           </Suspense>
         </main>
-        <Footer />
-        <WhatsAppButton />
+        {!isAdmin && !bare && <Footer />}
+        {!isAdmin && <Assistant />}
       </div>
     </>
   );
