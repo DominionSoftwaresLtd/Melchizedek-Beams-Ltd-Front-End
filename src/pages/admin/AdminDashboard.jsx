@@ -245,148 +245,242 @@ const StudentsTab = ({ token }) => {
 const NewsTab = ({ token }) => {
   const [items, setItems]   = useState([]);
   const [loading, setLoading] = useState(true);
-  const blank = { title:'', type:'Article', category:'Announcements', author:'Admin', summary:'', content:'', eventDate:'', eventVenue:'', imageUrl:'', published:true };
+  const blank = { type:'Event', title:'', eventDate:'', eventVenue:'', content:'', photos:[], published:true };
   const [form, setForm]     = useState(blank);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [busy, setBusy]     = useState({});
+  const [editingId, setEditingId] = useState(null);
 
-  const load = () => {
-    fetch(`${API}/articles`).then(r=>r.json()).then(d=>{ if(d.success) setItems(d.data); }).finally(()=>setLoading(false));
+  // datetime-local needs "YYYY-MM-DDTHH:mm" in local time.
+  const toLocalInput = (d) => {
+    if (!d) return '';
+    const x = new Date(d);
+    return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   };
-  useEffect(load,[]);
+
+  const startEdit = (a) => {
+    setForm({
+      type: a.type === 'Event' ? 'Event' : 'Article',
+      title: a.title || '',
+      eventDate: toLocalInput(a.eventDate),
+      eventVenue: a.eventVenue || '',
+      content: a.content || '',
+      photos: [a.featuredImage, ...(a.images || [])].filter((x, i, all) => x && !x.includes('/images/articles/default') && all.indexOf(x) === i),
+      published: a.published,
+    });
+    setEditingId(a._id);
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closeForm = () => { setShowForm(false); setEditingId(null); setForm(blank); };
+
+  useEffect(() => {
+    fetch(`${API}/articles`).then(r=>r.json()).then(d=>{ if(d.success) setItems(d.data); }).finally(()=>setLoading(false));
+  }, []);
+
+  // Upload several photos at once; each appears as soon as it is stored.
+  const addPhotos = async (files) => {
+    const list = Array.from(files || []).slice(0, 20 - form.photos.length);
+    setUploading(n => n + list.length);
+    await Promise.all(list.map(async (file) => {
+      try {
+        const fd = new FormData();
+        fd.append('image', file);
+        const res  = await fetch(`${API}/upload?type=articles`, { method:'POST', headers:{ Authorization:`Bearer ${token}` }, body: fd });
+        const data = await res.json();
+        if (data.success) setForm(f => ({ ...f, photos: [...f.photos, mediaUrl(data.url)] }));
+        else alert(`${file.name}: ${data.message || 'upload failed'}`);
+      } catch {
+        alert(`${file.name}: upload failed`);
+      } finally {
+        setUploading(n => n - 1);
+      }
+    }));
+  };
+
+  const makeCover = (i) => setForm(f => ({ ...f, photos: [f.photos[i], ...f.photos.filter((_, j) => j !== i)] }));
+  const dropPhoto = (i) => setForm(f => ({ ...f, photos: f.photos.filter((_, j) => j !== i) }));
 
   const save = async (e) => {
     e.preventDefault();
     setSaving(true);
-    let payload = { ...form };
-    if (form.imageUrl) {
-      payload.featuredImage = form.imageUrl;
-    }
-    delete payload.imageUrl;
-
-    const res  = await fetch(`${API}/articles`, { method:'POST', headers: ah(token), body: JSON.stringify(payload) });
+    const [featuredImage = '', ...images] = form.photos;
+    const payload = {
+      type: form.type,
+      category: form.type === 'Event' ? 'Events' : 'Announcements',
+      title: form.title,
+      content: form.content,
+      featuredImage,
+      images,
+      published: form.published,
+      eventDate: form.type === 'Event' && form.eventDate ? form.eventDate : null,
+      eventVenue: form.type === 'Event' ? form.eventVenue.trim() : '',
+    };
+    const res  = await fetch(editingId ? `${API}/articles/${editingId}` : `${API}/articles`,
+      { method: editingId ? 'PUT' : 'POST', headers: ah(token), body: JSON.stringify(payload) });
     const data = await res.json();
-    if (data.success) { setItems(p=>[data.data,...p]); setForm(blank); setShowForm(false); }
+    if (data.success) {
+      setItems(p => editingId ? p.map(x => x._id === editingId ? data.data : x) : [data.data, ...p]);
+      closeForm();
+    }
     else alert(data.message);
     setSaving(false);
   };
 
-  const typeOptions = ['Article','Devotional','Event'];
-  const catMap = {
-    Article: ['Announcements','Discipleship Insights','Study Notes'],
-    Devotional: ['Devotionals'],
-    Event: ['Events','Announcements'],
+  const togglePublished = async (a) => {
+    setBusy(b => ({ ...b, [a._id]: true }));
+    const res  = await fetch(`${API}/articles/${a._id}`, { method:'PUT', headers: ah(token), body: JSON.stringify({ published: !a.published }) });
+    const data = await res.json();
+    if (data.success) setItems(p => p.map(x => x._id === a._id ? data.data : x));
+    else alert(data.message);
+    setBusy(b => ({ ...b, [a._id]: false }));
   };
+
+  const remove = async (a) => {
+    if (!window.confirm(`Delete "${a.title}"? This cannot be undone.`)) return;
+    setBusy(b => ({ ...b, [a._id]: true }));
+    const res  = await fetch(`${API}/articles/${a._id}`, { method:'DELETE', headers: ah(token) });
+    const data = await res.json();
+    if (data.success) { setItems(p => p.filter(x => x._id !== a._id)); if (editingId === a._id) closeForm(); }
+    else { alert(data.message); setBusy(b => ({ ...b, [a._id]: false })); }
+  };
+
+  const field = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40';
+  const label = 'block text-xs font-semibold text-primary mb-1';
 
   if (loading) return <Spinner />;
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-primary text-sm">News, Events & Devotionals</h3>
-        <button onClick={()=>setShowForm(s=>!s)} className="btn btn-primary text-xs py-1.5 px-4">
-          {showForm ? '− Close' : '+ Add New'}
+        <h3 className="font-bold text-primary text-sm">News &amp; Events</h3>
+        <button onClick={()=> showForm ? closeForm() : setShowForm(true)} className="btn btn-primary text-xs py-1.5 px-4">
+          {showForm ? '− Close' : '+ Add Event / News'}
         </button>
       </div>
 
       {showForm && (
         <div className="card p-5 mb-5">
-          <form onSubmit={save} className="space-y-3">
-            {/* Type selector */}
+          <form onSubmit={save} className="space-y-4">
+            {editingId && <p className="text-sm font-bold text-primary">Editing: {items.find(x => x._id === editingId)?.title}</p>}
             <div className="flex gap-2">
-              {typeOptions.map(t => (
-                <button key={t} type="button" onClick={()=>setForm(f=>({...f,type:t,category:catMap[t][0]}))}
-                  className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${form.type===t?'bg-primary text-white border-primary':'border-gray-200 text-gray-500 hover:border-primary hover:text-primary'}`}>
-                  {t}
+              {[['Event','Event'],['Article','News']].map(([t, name]) => (
+                <button key={t} type="button" onClick={()=>setForm(f=>({...f,type:t}))}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-colors ${form.type===t?'bg-primary text-white border-primary':'border-gray-200 text-gray-500 hover:border-primary hover:text-primary'}`}>
+                  {name}
                 </button>
               ))}
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-3">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-primary mb-1">Title</label>
-                <input required value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))} placeholder="Title"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-primary mb-1">Category</label>
-                <select value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs">
-                  {catMap[form.type].map(c=><option key={c}>{c}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-primary mb-1">Author</label>
-                <input value={form.author} onChange={e=>setForm(f=>({...f,author:e.target.value}))} placeholder="Author name"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
-              </div>
+            <div>
+              <label className={label}>Title</label>
+              <input required value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))}
+                placeholder={form.type === 'Event' ? 'e.g. Discipleship Graduation 2026' : 'Headline'} className={field} />
             </div>
 
             {form.type === 'Event' && (
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-primary mb-1">Event Date</label>
-                  <input type="datetime-local" value={form.eventDate} onChange={e=>setForm(f=>({...f,eventDate:e.target.value}))}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none" />
+                  <label className={label}>Date &amp; time</label>
+                  <input type="datetime-local" value={form.eventDate} onChange={e=>setForm(f=>({...f,eventDate:e.target.value}))} className={field} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-primary mb-1">Venue</label>
-                  <input value={form.eventVenue} onChange={e=>setForm(f=>({...f,eventVenue:e.target.value}))} placeholder="Location or Online"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-secondary/40" />
+                  <label className={label}>Venue</label>
+                  <input value={form.eventVenue} onChange={e=>setForm(f=>({...f,eventVenue:e.target.value}))} placeholder="e.g. Kisii Town" className={field} />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1">Summary</label>
-              <textarea required value={form.summary} onChange={e=>setForm(f=>({...f,summary:e.target.value}))} rows={2}
-                placeholder="Short summary shown in listings..."
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-secondary/40" />
+              <label className={label}>Description</label>
+              <textarea required value={form.content} onChange={e=>setForm(f=>({...f,content:e.target.value}))} rows={6}
+                placeholder="What happened, or what is coming up. Leave a blank line between paragraphs."
+                className={`${field} resize-y`} />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-primary mb-1">Full Content / Message</label>
-              <textarea required value={form.content} onChange={e=>setForm(f=>({...f,content:e.target.value}))} rows={5}
-                placeholder="Write the full article, devotional or event details here..."
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs resize-none focus:outline-none focus:ring-2 focus:ring-secondary/40" />
+              <label className={label}>Photos <span className="font-normal text-gray-400">· the first photo is the cover · up to 20</span></label>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                {form.photos.map((src, i) => (
+                  <div key={src} className="group relative aspect-square overflow-hidden rounded-lg bg-gray-100">
+                    <img src={src} alt="" className="h-full w-full object-cover" />
+                    {i === 0
+                      ? <span className="absolute left-1.5 top-1.5 rounded bg-secondary px-1.5 py-0.5 text-[10px] font-bold text-white">Cover</span>
+                      : <button type="button" onClick={()=>makeCover(i)} className="absolute left-1.5 top-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-primary">Make cover</button>}
+                    <button type="button" onClick={()=>dropPhoto(i)} aria-label="Remove photo"
+                      className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-red-600">×</button>
+                  </div>
+                ))}
+                {Array.from({ length: uploading }).map((_, i) => (
+                  <div key={`u${i}`} className="flex aspect-square items-center justify-center rounded-lg bg-gray-100">
+                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                  </div>
+                ))}
+                {form.photos.length + uploading < 20 && (
+                  <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-gray-500 transition-colors hover:border-secondary hover:text-secondary-dark">
+                    <span className="text-2xl leading-none">+</span>
+                    <span className="mt-1 text-[11px] font-semibold">Add photos</span>
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="sr-only"
+                      onChange={e=>{ addPhotos(e.target.files); e.target.value=''; }} />
+                  </label>
+                )}
+              </div>
             </div>
-
-            <MediaInput label="Featured Image (poster / banner)"
-              urlVal={form.imageUrl}
-              onUrl={v=>setForm(f=>({...f,imageUrl:v}))}
-              accept="image/*"
-              token={token}
-              uploadType="articles"
-            />
 
             <div className="flex items-center gap-2">
               <input type="checkbox" id="pub" checked={form.published} onChange={e=>setForm(f=>({...f,published:e.target.checked}))} className="w-4 h-4 accent-secondary" />
-              <label htmlFor="pub" className="text-xs text-gray-600">Publish immediately</label>
+              <label htmlFor="pub" className="text-xs text-gray-600">Publish on the website now</label>
             </div>
 
-            <button type="submit" disabled={saving} className="btn btn-primary text-xs py-2 px-5 disabled:opacity-50">
-              {saving ? 'Publishing...' : `Publish ${form.type}`}
+            <button type="submit" disabled={saving || uploading > 0} className="btn btn-primary text-sm py-2.5 px-6 disabled:opacity-50">
+              {uploading > 0 ? 'Uploading photos…' : saving ? 'Saving…' : editingId ? 'Save changes' : form.published ? 'Publish' : 'Save as draft'}
             </button>
+            {editingId && (
+              <button type="button" onClick={closeForm} className="ml-2 text-sm font-semibold text-gray-500 hover:text-primary">Cancel</button>
+            )}
           </form>
         </div>
       )}
 
-      {!items.length ? <Empty msg="No posts yet. Add your first article, event or devotional." /> : (
+      {!items.length ? <Empty msg="No posts yet. Add your first event." /> : (
         <div className="space-y-2">
-          {items.map(a => (
-            <div key={a._id} className="card p-4 flex items-center gap-4">
-              {a.featuredImage && !a.featuredImage.startsWith('/images/articles/default') && (
-                <img src={mediaUrl(a.featuredImage)} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
-              )}
-              <div className="flex-grow min-w-0">
-                <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                  <p className="text-sm font-semibold text-primary truncate">{a.title}</p>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${a.type==='Event'?'bg-purple-100 text-purple-700':a.type==='Devotional'?'bg-orange-100 text-orange-700':'bg-accent text-primary'}`}>{a.type||'Article'}</span>
-                  {!a.published && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Draft</span>}
+          {items.map(a => {
+            const thumb = a.featuredImage || a.images?.[0];
+            return (
+              <div key={a._id} className="card p-3 sm:p-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
+                {thumb
+                  ? <img src={mediaUrl(thumb)} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+                  : <div className="w-14 h-14 rounded-lg bg-accent shrink-0" />}
+                <div className="flex-grow min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                    <p className="text-sm font-semibold text-primary truncate">{a.title}</p>
+                    {!a.published && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Hidden</span>}
+                  </div>
+                  <p className="text-xs text-gray-400">
+                    {a.type === 'Event' ? 'Event' : 'News'} · {new Date(a.eventDate || a.createdAt).toLocaleDateString('en-GB')}
+                    {(a.images?.length || 0) + (a.featuredImage ? 1 : 0) > 0 && ` · ${(a.images?.length || 0) + (a.featuredImage ? 1 : 0)} photos`}
+                  </p>
                 </div>
-                <p className="text-xs text-gray-400">{a.author} · {new Date(a.createdAt).toLocaleDateString()}</p>
+                <div className="flex w-full shrink-0 justify-end gap-1.5 sm:w-auto">
+                  {a.published && <a href={`/news/${a.slug}`} target="_blank" rel="noreferrer" className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-cream">View</a>}
+                  <button type="button" disabled={busy[a._id]} onClick={()=>startEdit(a)}
+                    className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-cream disabled:opacity-50">
+                    Edit
+                  </button>
+                  <button type="button" disabled={busy[a._id]} onClick={()=>togglePublished(a)}
+                    className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-cream disabled:opacity-50">
+                    {a.published ? 'Hide' : 'Publish'}
+                  </button>
+                  <button type="button" disabled={busy[a._id]} onClick={()=>remove(a)}
+                    className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50">
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

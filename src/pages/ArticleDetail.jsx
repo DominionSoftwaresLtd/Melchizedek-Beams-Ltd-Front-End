@@ -1,118 +1,158 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 
 import { API, mediaUrl } from '../lib/api';
 
-const fmt = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : '';
+const full = (d) => new Date(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const time = (d) => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+const Icon = ({ d, className = 'h-5 w-5' }) => (
+  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={d} />
+  </svg>
+);
+
+/* Full-screen photo viewer: arrows, Esc, and swipe on phones. */
+const Lightbox = ({ photos, index, onClose, onMove }) => {
+  const [touchX, setTouchX] = useState(null);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') onMove(1);
+      if (e.key === 'ArrowLeft') onMove(-1);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [onClose, onMove]);
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Photo viewer"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-primary-dark/95 backdrop-blur-sm"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 40) onMove(dx < 0 ? 1 : -1);
+        setTouchX(null);
+      }}>
+      <img src={mediaUrl(photos[index])} alt="" className="max-h-[85svh] max-w-[92vw] rounded-lg object-contain shadow-2xl" />
+
+      <button type="button" onClick={onClose} aria-label="Close"
+        className="absolute right-4 top-4 rounded-full bg-white/10 p-2.5 text-white transition-colors hover:bg-white/20">
+        <Icon d="M6 18L18 6M6 6l12 12" />
+      </button>
+      {photos.length > 1 && (
+        <>
+          <button type="button" onClick={() => onMove(-1)} aria-label="Previous photo"
+            className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20 sm:block">
+            <Icon d="M15 19l-7-7 7-7" />
+          </button>
+          <button type="button" onClick={() => onMove(1)} aria-label="Next photo"
+            className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20 sm:block">
+            <Icon d="M9 5l7 7-7 7" />
+          </button>
+          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 text-sm text-white/70">{index + 1} / {photos.length}</p>
+        </>
+      )}
+    </div>
+  );
+};
 
 const ArticleDetail = () => {
   const { slug }              = useParams();
-  const [article, setArticle] = useState(null);
+  const [post, setPost]       = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState('');
+  const [error, setError]     = useState('');
+  const [viewing, setViewing] = useState(null);
 
   useEffect(() => {
     fetch(`${API}/articles/${slug}`)
-      .then(r => r.json())
-      .then(d => {
-        if (d.success) setArticle(d.data);
-        else setError('Article not found.');
-      })
-      .catch(() => setError('Could not load article.'))
+      .then((r) => r.json())
+      .then((d) => { if (d.success) setPost(d.data); else setError('This post could not be found.'); })
+      .catch(() => setError('Could not load this post.'))
       .finally(() => setLoading(false));
   }, [slug]);
 
+  const photos = post
+    ? [post.featuredImage, ...(post.images || [])]
+        .filter((src) => src && !src.includes('/images/articles/default'))
+        .filter((src, i, all) => all.indexOf(src) === i)
+    : [];
+
+  const move = useCallback((step) => setViewing((i) => (i + step + photos.length) % photos.length), [photos.length]);
+  const close = useCallback(() => setViewing(null), []);
+
   if (loading) return (
-    <div className="min-h-screen bg-cream flex items-center justify-center">
-      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+    <div className="flex min-h-[60vh] items-center justify-center bg-cream">
+      <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
     </div>
   );
 
-  if (error || !article) return (
-    <div className="min-h-screen bg-cream flex items-center justify-center px-4">
-      <div className="text-center">
-        <p className="text-gray-500 mb-4">{error || 'Article not found.'}</p>
-        <Link to="/news" className="btn btn-primary text-sm px-6 py-2">← Back to News</Link>
+  if (error || !post) return (
+    <div className="flex min-h-[60vh] items-center justify-center bg-cream px-4 text-center">
+      <div>
+        <p className="mb-5 text-gray-600">{error || 'This post could not be found.'}</p>
+        <Link to="/news" className="btn btn-primary !rounded-lg">Back to News</Link>
       </div>
     </div>
   );
 
+  const [coverPhoto, ...more] = photos;
+  const date = post.eventDate || post.createdAt;
+  const hasTime = post.eventDate && time(post.eventDate) !== '00:00';
+
   return (
-    <div className="min-h-screen bg-cream">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-primary-dark pt-14 pb-20 md:pt-20 md:pb-28">
-        <div className="relative container-custom max-w-3xl mx-auto px-4">
-          <Link to="/news" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-sm mb-6 transition-colors">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to News
-          </Link>
+    <div className="bg-cream">
+      <article className="container-custom max-w-4xl py-8 md:py-14">
+        <Link to="/news" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-primary">
+          <Icon d="M15 19l-7-7 7-7" className="h-4 w-4" /> News
+        </Link>
 
-          <div className="flex gap-2 mb-3 flex-wrap">
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-              article.type==='Event' ? 'bg-accent text-primary' :
-              article.type==='Devotional' ? 'bg-accent text-primary' : 'bg-accent text-primary'
-            }`}>{article.type || 'Article'}</span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/70">
-              {article.category}
+        <h1 className="mt-4 font-display text-3xl leading-tight text-primary-dark text-balance md:text-5xl">{post.title}</h1>
+
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-gray-600">
+          <span className="inline-flex items-center gap-2">
+            <Icon d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" className="h-4 w-4 text-secondary-dark" />
+            {full(date)}{hasTime && `, ${time(post.eventDate)}`}
+          </span>
+          {post.eventVenue && (
+            <span className="inline-flex items-center gap-2">
+              <Icon d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" className="h-4 w-4 text-secondary-dark" />
+              {post.eventVenue}
             </span>
-          </div>
-
-          <h1 className="text-white text-3xl md:text-4xl lg:text-5xl leading-tight mb-5 text-balance">
-            {article.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-4 text-sm text-white/65">
-            <span className="font-medium text-white/80">{article.author}</span>
-            <span>{fmt(article.createdAt)}</span>
-            {article.readTime && <span>{article.readTime} read</span>}
-            {article.type==='Event' && article.eventDate && (
-              <span className="text-secondary-light font-semibold">Event: {fmt(article.eventDate)}{article.eventVenue && ` · ${article.eventVenue}`}</span>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Featured image */}
-      {article.featuredImage && !article.featuredImage.includes('default') && (
-        <div className="container-custom max-w-3xl mx-auto px-4 -mt-12 relative">
-          <div className="rounded-2xl overflow-hidden shadow-lift aspect-[16/9] bg-gray-100">
-            <img src={mediaUrl(article.featuredImage)} alt={article.title} className="w-full h-full object-cover" />
-          </div>
-        </div>
-      )}
-
-      {/* Content */}
-      <article className="container-custom max-w-3xl mx-auto px-4 py-10">
-        <div className="card p-7 md:p-12">
-          {/* Summary */}
-          <p className="font-display text-xl md:text-2xl text-primary border-l-4 border-secondary pl-5 mb-8 leading-relaxed">
-            {article.summary}
-          </p>
-
-          {/* Body */}
-          <div className="max-w-none text-gray-700 text-[17px] leading-8 whitespace-pre-wrap">
-            {article.content}
-          </div>
+          )}
         </div>
 
-        {/* Navigation */}
-        <div className="mt-8 flex justify-between">
-          <Link to="/news" className="inline-flex items-center gap-1.5 text-primary hover:text-secondary text-sm font-semibold transition-colors">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-            </svg>
-            All Articles
-          </Link>
-          <Link to="/programmes" className="inline-flex items-center gap-1.5 text-secondary hover:text-secondary-dark text-sm font-semibold transition-colors">
-            Explore Programmes
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </Link>
+        {coverPhoto && (
+          <button type="button" onClick={() => setViewing(0)} className="mt-8 block w-full overflow-hidden rounded-2xl bg-gray-100">
+            <img src={mediaUrl(coverPhoto)} alt={post.title} className="max-h-[70svh] w-full object-cover" />
+          </button>
+        )}
+
+        <div className="mt-8 max-w-3xl whitespace-pre-line text-[17px] leading-8 text-gray-700 md:mt-10">
+          {post.content}
         </div>
+
+        {more.length > 0 && (
+          <section className="mt-12 md:mt-16">
+            <h2 className="font-display text-2xl text-primary-dark md:text-3xl">Photos</h2>
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
+              {more.map((src, i) => (
+                <button key={src} type="button" onClick={() => setViewing(i + 1)}
+                  className={`group overflow-hidden rounded-xl bg-gray-100 ${more.length % 2 && i === 0 ? 'col-span-2 md:col-span-1' : ''}`}>
+                  <img src={mediaUrl(src)} alt="" loading="lazy" decoding="async"
+                    className="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
       </article>
+
+      {viewing !== null && <Lightbox photos={photos} index={viewing} onClose={close} onMove={move} />}
     </div>
   );
 };

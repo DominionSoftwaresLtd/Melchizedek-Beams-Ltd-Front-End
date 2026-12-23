@@ -133,17 +133,21 @@ const Header = () => {
           <ul className="hidden lg:flex items-center gap-0.5">
             {navigation.map((item) =>
               item.children ? (
-                <li key={item.name} className="relative" ref={ministriesRef}>
-                  <button
-                    type="button"
-                    aria-expanded={ministriesOpen}
-                    aria-haspopup="true"
-                    onClick={() => setMinistriesOpen((o) => !o)}
-                    className={`${linkClass(ministryActive)} inline-flex items-center gap-1`}
-                  >
-                    {item.name}
-                    <Chevron open={ministriesOpen} />
-                  </button>
+                <li key={item.name} className="relative" ref={ministriesRef}
+                  onMouseEnter={() => setMinistriesOpen(true)} onMouseLeave={() => setMinistriesOpen(false)}>
+                  <div className="inline-flex items-center">
+                    <Link to={item.path} className={`${linkClass(ministryActive)} !pr-1 after:!right-1`}>{item.name}</Link>
+                    <button
+                      type="button"
+                      aria-label={`Show ${item.name.toLowerCase()}`}
+                      aria-expanded={ministriesOpen}
+                      aria-haspopup="true"
+                      onClick={() => setMinistriesOpen((o) => !o)}
+                      className="rounded-md p-1.5 text-primary/70 hover:text-primary"
+                    >
+                      <Chevron open={ministriesOpen} />
+                    </button>
+                  </div>
                   <div
                     className={`absolute left-1/2 top-full pt-3 w-64 -translate-x-1/2 transition-all duration-200 ${
                       ministriesOpen ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-1'
@@ -159,9 +163,6 @@ const Header = () => {
                           {m.name}
                         </Link>
                       ))}
-                      <Link to={item.path} className="mt-1 block border-t border-gray-100 px-4 pb-2 pt-3 text-sm font-semibold text-secondary-dark hover:text-primary">
-                        All programmes
-                      </Link>
                     </div>
                   </div>
                 </li>
@@ -243,15 +244,21 @@ const Header = () => {
             {navigation.map((item) =>
               item.children ? (
                 <div key={item.name} className="border-b border-gray-100">
-                  <button
-                    type="button"
-                    onClick={() => setMobileMinistriesOpen((o) => !o)}
-                    aria-expanded={mobileMinistriesOpen}
-                    className={`flex w-full items-center justify-between px-3 py-3.5 text-[15px] font-semibold ${ministryActive ? 'text-primary' : 'text-primary/80'}`}
-                  >
-                    {item.name}
-                    <Chevron open={mobileMinistriesOpen} />
-                  </button>
+                  <div className="flex items-center">
+                    <Link to={item.path}
+                      className={`flex-1 px-3 py-3.5 text-[15px] font-semibold ${ministryActive ? 'text-primary' : 'text-primary/80'}`}>
+                      {item.name}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setMobileMinistriesOpen((o) => !o)}
+                      aria-expanded={mobileMinistriesOpen}
+                      aria-label={`Show ${item.name.toLowerCase()}`}
+                      className="px-3 py-3.5 text-primary/80"
+                    >
+                      <Chevron open={mobileMinistriesOpen} />
+                    </button>
+                  </div>
                   <div className={`grid transition-[grid-template-rows] duration-300 ${mobileMinistriesOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                     <div className="overflow-hidden">
                       <div className="mb-3 ml-3 border-l-2 border-secondary-light/60 pl-3">
@@ -261,10 +268,6 @@ const Header = () => {
                             {m.name}
                           </Link>
                         ))}
-                        <Link to={item.path} tabIndex={mobileMinistriesOpen ? 0 : -1}
-                          className="block px-3 py-2.5 text-[14.5px] font-semibold text-secondary-dark">
-                          All programmes
-                        </Link>
                       </div>
                     </div>
                   </div>

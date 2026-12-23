@@ -44,14 +44,18 @@ const Arrow = () => (
 );
 
 const Programmes = () => {
-  const { hash } = useLocation();
+  const { hash, key } = useLocation();
 
-  // Links from the header (e.g. /programmes#evangelism) land on their section.
+  // "Programmes" opens the page at the top; a specific programme scrolls to its section.
+  // Depending on `key` makes a repeat click on the same link scroll again.
   useEffect(() => {
-    if (!hash) return;
-    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 80);
+    const t = setTimeout(() => {
+      const el = hash && document.getElementById(hash.slice(1));
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 80);
     return () => clearTimeout(t);
-  }, [hash]);
+  }, [hash, key]);
 
   return (
   <div>
@@ -107,7 +111,7 @@ const Programmes = () => {
     </section>
 
     {/* ── Outreach & development ── */}
-    <section className="bg-white py-10 md:py-14">
+    <section className="bg-white pt-10 pb-4 md:pt-14 md:pb-6">
       <div className="container-custom">
         <Reveal className="mb-8 md:mb-10">
           <h2 className="section-title">Outreach &amp; <em className="font-medium italic text-secondary">development</em></h2>

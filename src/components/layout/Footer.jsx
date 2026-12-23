@@ -23,7 +23,7 @@ const columns = [
     title: 'Explore',
     links: [
       { label: 'About Us',           to: '/about' },
-      { label: 'News & Devotionals', to: '/news' },
+      { label: 'News & Events', to: '/news' },
       { label: 'Gallery',            to: '/gallery' },
       { label: 'Resources',          to: '/resources' },
       ...(DONATIONS_ENABLED ? [{ label: 'Give', to: '/donate' }] : []),
